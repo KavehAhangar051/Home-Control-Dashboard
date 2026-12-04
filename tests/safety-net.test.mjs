@@ -197,7 +197,11 @@ describe("Phase 1 Safety Net: MQTT Incoming Payload Parsers", () => {
       parseMqttStateMessage(
         textEncoder.encode('{"type":"state_sync","states":{"2":1,"4":"true","5":0}}'),
       ),
-      { kind: "state_sync", states: { 2: true, 4: true, 5: false } },
+      {
+        kind: "state_sync",
+        states: { 2: true, 4: true, 5: false },
+        timers: { 2: 0, 4: 0, 5: 0 },
+      },
     );
 
     assert.deepEqual(parseMqttStateMessage(textEncoder.encode('{"command":"ping"}')), {

@@ -233,6 +233,7 @@ describe("Legacy Seams: MQTT Client Settings, Publishing, Connect & State Queue"
       setPinsState: (updater) => {
         pins = typeof updater === "function" ? updater(pins) : updater;
       },
+      setAutoOffRemaining: () => {},
     };
 
     const onConnect = createMqttConnectHandler({
