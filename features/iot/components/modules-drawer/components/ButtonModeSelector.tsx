@@ -63,7 +63,7 @@ export default function ButtonModeSelector({
                 className={cn(
                   "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border",
                   animationsEnabled ? "transition-colors" : "transition-none",
-                    isSelected
+                  isSelected
                     ? "border-accent3/30 bg-accent3 text-accent3-foreground"
                     : "border-border-color bg-card-bg-solid text-text-secondary",
                 )}
@@ -81,7 +81,7 @@ export default function ButtonModeSelector({
                     className={cn(
                       "flex size-5 shrink-0 items-center justify-center rounded-full border",
                       animationsEnabled ? "transition-colors" : "transition-none",
-                            isSelected
+                      isSelected
                         ? "border-accent3 bg-accent3 text-accent3-foreground"
                         : "border-border-color bg-transparent text-transparent",
                     )}

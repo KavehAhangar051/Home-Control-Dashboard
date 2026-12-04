@@ -135,7 +135,8 @@ function runCompositorEntrance(
     isRtlDocument(),
     lastPointerOrigin,
   );
-  const usesClipPath = effect === "iris" || effect === "wipe" || effect === "bands" || effect === "chop";
+  const usesClipPath =
+    effect === "iris" || effect === "wipe" || effect === "bands" || effect === "chop";
 
   container.style.willChange = usesClipPath
     ? "clip-path, opacity"
@@ -343,7 +344,12 @@ function PageTransition({
 
     if (!preferNative || !doc.startViewTransition) {
       if (holdOutgoingForSnapshot) {
-        pendingWaapiRef.current = { key: resolvedKey, dir: resolvedDir, effect: concreteEffect, durationMs };
+        pendingWaapiRef.current = {
+          key: resolvedKey,
+          dir: resolvedDir,
+          effect: concreteEffect,
+          durationMs,
+        };
         setCommittedKey(resolvedKey);
       } else {
         pendingWaapiRef.current = null;
@@ -400,7 +406,12 @@ function PageTransition({
       });
     } catch {
       cleanup();
-      pendingWaapiRef.current = { key: resolvedKey, dir: resolvedDir, effect: concreteEffect, durationMs };
+      pendingWaapiRef.current = {
+        key: resolvedKey,
+        dir: resolvedDir,
+        effect: concreteEffect,
+        durationMs,
+      };
       setCommittedKey(resolvedKey);
 
       return;
