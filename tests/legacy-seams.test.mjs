@@ -80,6 +80,8 @@ describe("Legacy Seams: MQTT Client Settings, Publishing, Connect & State Queue"
       brokerUrl: "wss://saved.example/mqtt",
       baseTopic: "Saved/Topic",
       qos: 2,
+      username: "",
+      password: "",
     });
 
     const fromStore = getMqttSettings({
@@ -94,6 +96,8 @@ describe("Legacy Seams: MQTT Client Settings, Publishing, Connect & State Queue"
       brokerUrl: "wss://esp.example/mqtt",
       baseTopic: "Esp/Topic",
       qos: 0,
+      username: "",
+      password: "",
     });
 
     const defaultsFallback = getMqttSettings({
@@ -104,6 +108,8 @@ describe("Legacy Seams: MQTT Client Settings, Publishing, Connect & State Queue"
       brokerUrl: "wss://broker.emqx.io:8084/mqtt",
       baseTopic: "KamyarIoT/Achaemenid",
       qos: 1,
+      username: "",
+      password: "",
     });
   });
 
@@ -222,6 +228,8 @@ describe("Legacy Seams: MQTT Client Settings, Publishing, Connect & State Queue"
       setLocalIp: (ip) => {
         localIpVal = ip;
       },
+      setHasReceivedMqttStatus: () => {},
+      setIsMqttDeviceOnline: () => {},
       setPinsState: (updater) => {
         pins = typeof updater === "function" ? updater(pins) : updater;
       },
@@ -293,14 +301,14 @@ describe("Legacy Seams: MQTT Client Settings, Publishing, Connect & State Queue"
 describe("Legacy Seams: Local WebSocket Connection Controller", () => {
   it("discovers the firmware mDNS host and SoftAP IP without MQTT or a remembered IP", () => {
     assert.deepEqual(resolveLocalWebSocketCandidates(null, null), [
-      "achaemenid.local",
       "192.168.4.1",
+      "achaemenid.local",
     ]);
     assert.deepEqual(
       resolveLocalWebSocketCandidates("192.168.1.50", createMemoryStorage({
         "home-control:local-ws-host": "192.168.1.50",
       })),
-      ["192.168.1.50", "achaemenid.local", "192.168.4.1"],
+      ["192.168.1.50", "192.168.4.1", "achaemenid.local"],
     );
   });
 
@@ -397,10 +405,10 @@ describe("Legacy Seams: Local WebSocket Connection Controller", () => {
     assert.equal(scheduledTimeouts.length, 2); // handshake timeout + reconnect timer
     assert.equal(scheduledTimeouts.at(-1).delayMs, 400);
 
-    // Fire the next discovery attempt (mDNS) after the remembered IP disconnects.
+    // Fire the next discovery attempt (SoftAP) after the remembered STA IP disconnects.
     scheduledTimeouts.at(-1).fn();
     assert.equal(sockets.length, 2);
-    assert.equal(sockets[1].url, "ws://achaemenid.local:81");
+    assert.equal(sockets[1].url, "ws://192.168.4.1:81");
 
     // Cleanup closes active socket cleanly without scheduling another reconnect
     cleanup();
