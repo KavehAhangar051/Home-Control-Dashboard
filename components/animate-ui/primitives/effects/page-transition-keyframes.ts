@@ -40,8 +40,7 @@ export function buildPageTransitionEntranceKeyframes(
       return [
         {
           opacity: 0,
-          transform:
-            `translate3d(${26 * directionSign}px, 0, 0) scale3d(0.98, 0.98, 1)`,
+          transform: `translate3d(${26 * directionSign}px, 0, 0) scale3d(0.98, 0.98, 1)`,
         },
         { opacity: 1, transform: "translate3d(0, 0, 0) scale3d(1, 1, 1)" },
       ];
@@ -74,10 +73,7 @@ export function buildPageTransitionEntranceKeyframes(
       ];
 
     case "wipe":
-      return [
-        { clipPath: "inset(0 0 0 100%)" },
-        { clipPath: "inset(0 0 0 0)" },
-      ];
+      return [{ clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0)" }];
 
     case "bands":
       return [
