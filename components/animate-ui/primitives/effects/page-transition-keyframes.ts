@@ -41,7 +41,7 @@ export function buildPageTransitionEntranceKeyframes(
         {
           opacity: 0,
           transform:
-            "translate3d(" + 26 * directionSign + "px, 0, 0) scale3d(0.98, 0.98, 1)",
+            `translate3d(${26 * directionSign}px, 0, 0) scale3d(0.98, 0.98, 1)`,
         },
         { opacity: 1, transform: "translate3d(0, 0, 0) scale3d(1, 1, 1)" },
       ];
@@ -50,14 +50,14 @@ export function buildPageTransitionEntranceKeyframes(
       return [
         {
           opacity: 0.85,
-          transform: "translate3d(" + 100 * directionSign + "%, 0, 0)",
+          transform: `translate3d(${100 * directionSign}%, 0, 0)`,
         },
         { opacity: 1, transform: "translate3d(0, 0, 0)" },
       ];
 
     case "push":
       return [
-        { transform: "translate3d(" + 100 * directionSign + "%, 0, 0)" },
+        { transform: `translate3d(${100 * directionSign}%, 0, 0)` },
         { transform: "translate3d(0, 0, 0)" },
       ];
 
@@ -69,8 +69,8 @@ export function buildPageTransitionEntranceKeyframes(
 
     case "iris":
       return [
-        { clipPath: "circle(0% at " + origin.x + "% " + origin.y + "%)" },
-        { clipPath: "circle(150% at " + origin.x + "% " + origin.y + "%)" },
+        { clipPath: `circle(0% at ${origin.x}% ${origin.y}%)` },
+        { clipPath: `circle(150% at ${origin.x}% ${origin.y}%)` },
       ];
 
     case "wipe":

@@ -181,6 +181,7 @@ export async function executeCloudflareInitSync(
         const cachePersisted = deps.configLocalCacheEnabled
           ? deps.writeLocalCache(cfConfig)
           : false;
+
         const remoteMatchesAppliedCache =
           hasAppliedCache && appliedCacheSignature === JSON.stringify(cfConfig);
 
@@ -190,6 +191,7 @@ export async function executeCloudflareInitSync(
           deps.applyConfig(cfConfig);
           deps.onBumpRemoteEpoch();
         }
+
         deps.onSyncStatus(
           false,
           100,
