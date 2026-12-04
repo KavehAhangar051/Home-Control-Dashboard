@@ -10,6 +10,7 @@ import {
   PAGE_TRANSITION_EFFECTS,
   buildPageTransitionEntranceKeyframes,
   getPageTransitionEntranceEasing,
+  mapViewportOriginToContainer,
   type PageTransitionEffectPreset,
 } from "./page-transition-keyframes";
 
@@ -56,6 +57,7 @@ const EFFECT_DEFAULT_DURATION_MS: Record<ConcretePageTransitionEffect, number> =
 
 // Track pointer click origin lazily (only attached when `iris` or `random` effect is used).
 let pointerTrackerAttached = false;
+let hasPointerOrigin = false;
 let lastPointerOrigin = { x: 50, y: 50 };
 
 function ensurePointerTracker() {
@@ -71,6 +73,7 @@ function ensurePointerTracker() {
         x: Math.max(0, Math.min(100, Math.round((event.clientX / vw) * 100))),
         y: Math.max(0, Math.min(100, Math.round((event.clientY / vh) * 100))),
       };
+      hasPointerOrigin = true;
     },
     { passive: true, capture: true },
   );
@@ -128,12 +131,16 @@ function runCompositorEntrance(
 
   if (!container.animate) return;
 
-  const keyframes = buildPageTransitionEntranceKeyframes(
-    effect,
-    dir,
-    isRtlDocument(),
-    lastPointerOrigin,
-  );
+  const origin =
+    hasPointerOrigin && typeof window !== "undefined"
+      ? mapViewportOriginToContainer(
+          lastPointerOrigin,
+          { width: window.innerWidth, height: window.innerHeight },
+          container.getBoundingClientRect(),
+        )
+      : { x: 50, y: 50 };
+
+  const keyframes = buildPageTransitionEntranceKeyframes(effect, dir, isRtlDocument(), origin);
 
   const usesClipPath =
     effect === "iris" || effect === "wipe" || effect === "bands" || effect === "chop";

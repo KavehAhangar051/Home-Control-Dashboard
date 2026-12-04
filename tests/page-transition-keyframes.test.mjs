@@ -4,6 +4,7 @@ import {
   PAGE_TRANSITION_EFFECTS,
   buildPageTransitionEntranceKeyframes,
   getPageTransitionEntranceEasing,
+  mapViewportOriginToContainer,
 } from "../components/animate-ui/primitives/effects/page-transition-keyframes.ts";
 
 describe("Page transition WAAPI presets", () => {
@@ -38,5 +39,27 @@ describe("Page transition WAAPI presets", () => {
     assert.equal(bands[1].offset, 0.5);
     assert.equal(slide, "cubic-bezier(0.32, 0.72, 0, 1)");
     assert.equal(flow, "cubic-bezier(0.22, 1, 0.36, 1)");
+  });
+
+  it("maps viewport pointer coordinates into the local transition container", () => {
+    const localOrigin = mapViewportOriginToContainer(
+      { x: 25, y: 60 },
+      { width: 1200, height: 900 },
+      { left: 100, top: 150, width: 800, height: 600 },
+    );
+
+    assert.deepEqual(localOrigin, { x: 25, y: 65 });
+
+    const clampedOrigin = mapViewportOriginToContainer(
+      { x: 100, y: 100 },
+      { width: 1200, height: 900 },
+      { left: 100, top: 150, width: 800, height: 600 },
+    );
+
+    assert.deepEqual(clampedOrigin, { x: 100, y: 100 });
+  });
+
+  it("uses the native stack preset easing in the WAAPI fallback", () => {
+    assert.equal(getPageTransitionEntranceEasing("stack"), "cubic-bezier(0.32, 0.72, 0, 1)");
   });
 });

@@ -20,6 +20,41 @@ export interface PageTransitionOrigin {
   y: number;
 }
 
+export interface PageTransitionViewportSize {
+  width: number;
+  height: number;
+}
+
+export interface PageTransitionContainerRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/** Converts a viewport-relative pointer origin into the animated container's local percentages. */
+export function mapViewportOriginToContainer(
+  origin: PageTransitionOrigin,
+  viewport: PageTransitionViewportSize,
+  container: PageTransitionContainerRect,
+): PageTransitionOrigin {
+  const viewportX = (origin.x / 100) * viewport.width;
+  const viewportY = (origin.y / 100) * viewport.height;
+  const localX =
+    viewport.width > 0 && container.width > 0
+      ? ((viewportX - container.left) / container.width) * 100
+      : 50;
+  const localY =
+    viewport.height > 0 && container.height > 0
+      ? ((viewportY - container.top) / container.height) * 100
+      : 50;
+
+  return {
+    x: Math.max(0, Math.min(100, localX)),
+    y: Math.max(0, Math.min(100, localY)),
+  };
+}
+
 /**
  * Mirrors the entrance keyframes in styles/view-transitions.css for DOM-based
  * browsers that use WAAPI instead of native View Transition snapshots.
@@ -115,7 +150,7 @@ export function buildPageTransitionEntranceKeyframes(
 }
 
 export function getPageTransitionEntranceEasing(effect: PageTransitionEffectPreset): string {
-  return effect === "slide" || effect === "push"
+  return effect === "slide" || effect === "push" || effect === "stack"
     ? "cubic-bezier(0.32, 0.72, 0, 1)"
     : "cubic-bezier(0.22, 1, 0.36, 1)";
 }
