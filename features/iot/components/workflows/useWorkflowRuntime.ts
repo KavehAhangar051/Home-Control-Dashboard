@@ -203,6 +203,7 @@ export function useWorkflowRuntime({
     () => createWorkflowPinsStateSelector(referencedPins),
     [referencedPins],
   );
+
   const scopedPinsState = useIoTStore(selectScopedPinsState);
 
   const workflowNodes = activeWorkflow?.nodes;

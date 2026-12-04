@@ -11,7 +11,7 @@ export interface WorkflowPinsStateSnapshot {
 export function createWorkflowPinsStateSelector(referencedPins: readonly string[]) {
   let previous: Record<string, boolean> | null = null;
 
-  return (state: WorkflowPinsStateSnapshot): Record<string, boolean> => {
+  return (state: WorkflowPinsStateSnapshot) => {
     if (previous) {
       let unchanged = true;
 
@@ -35,10 +35,10 @@ export function createWorkflowPinsStateSelector(referencedPins: readonly string[
     }
 
     previous = next;
+
     return next;
   };
 }
-
 
 export function pruneStaleTimerLatches(latchedIds: Set<string>, triggeredTimerIds: string[]): void {
   if (latchedIds.size === 0) return;

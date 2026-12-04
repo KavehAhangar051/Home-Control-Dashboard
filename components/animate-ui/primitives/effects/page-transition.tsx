@@ -13,7 +13,6 @@ import {
   type PageTransitionEffectPreset,
 } from "./page-transition-keyframes";
 
-export { PAGE_TRANSITION_EFFECTS };
 
 /**
  * Full set of Animate UI `PageTransition` effects supported over the native View Transitions API.
@@ -135,6 +134,7 @@ function runCompositorEntrance(
     isRtlDocument(),
     lastPointerOrigin,
   );
+
   const usesClipPath =
     effect === "iris" || effect === "wipe" || effect === "bands" || effect === "chop";
 
@@ -231,12 +231,14 @@ function PageTransition({
   const lastCommittedNodeRef = useRef<React.ReactNode>(children);
   const activeTransitionRef = useRef<ViewTransitionHandle | null>(null);
   const activeWaapiRef = useRef<Animation | null>(null);
+
   const pendingWaapiRef = useRef<{
     key: React.Key;
     dir: "forward" | "back";
     effect: ConcretePageTransitionEffect;
     durationMs: number;
   } | null>(null);
+
   const lastRandomEffectRef = useRef<ConcretePageTransitionEffect | null>(null);
 
   // Stop custom WAAPI and native View Transition motion immediately when the dashboard preference turns off.

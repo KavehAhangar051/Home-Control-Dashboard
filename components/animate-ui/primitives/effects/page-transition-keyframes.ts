@@ -12,6 +12,7 @@ export const PAGE_TRANSITION_EFFECTS = [
 ] as const;
 
 export type PageTransitionEffectPreset = (typeof PAGE_TRANSITION_EFFECTS)[number];
+
 export type PageTransitionDirection = "forward" | "back";
 
 export interface PageTransitionOrigin {
