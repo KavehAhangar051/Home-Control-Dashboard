@@ -758,7 +758,7 @@ describe("Phases 2-9 Hardening: Rollback, Circuit Breaker, Retries, Consistency 
   });
 
   it("serializes overlapping Cloudflare writes using the freshest shared device config", async () => {
-    const persistedSegmentTitles: Array<string | undefined> = [];
+    const persistedSegmentTitles = [];
     useIoTStore.getState().setSegments([
       { id: "s1", type: "relay", pin: "2", title: "عنوان اول", group: "Test" },
     ]);

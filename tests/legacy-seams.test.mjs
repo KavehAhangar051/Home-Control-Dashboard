@@ -105,7 +105,7 @@ describe("Legacy Seams: MQTT Client Settings, Publishing, Connect & State Queue"
       storage: createMemoryStorage({ mqtt_qos: "9" }),
     });
     assert.deepEqual(defaultsFallback, {
-      brokerUrl: "wss://broker.emqx.io:8084/mqtt",
+      brokerUrl: "wss://broker.mqtty.com:8884/mqtt",
       baseTopic: "KamyarIoT/Achaemenid",
       qos: 1,
       username: "",
@@ -272,7 +272,7 @@ describe("Legacy Seams: MQTT Client Settings, Publishing, Connect & State Queue"
     assert.equal(isLocalVal, true);
     assert.equal(localIpVal, "192.168.1.77");
 
-    onMessage("T/State", new Uint8Array([0x06, 12, 0x01]));
+    onMessage("T/State", textEncoder.encode('{"type":"pin_update","pin":12,"state":true}'));
     assert.deepEqual(queued, [{ pinId: "12", state: true }]);
 
     onMessage("T/State", textEncoder.encode('{"command":"ping"}'));
