@@ -40,10 +40,12 @@ export function mapViewportOriginToContainer(
 ): PageTransitionOrigin {
   const viewportX = (origin.x / 100) * viewport.width;
   const viewportY = (origin.y / 100) * viewport.height;
+
   const localX =
     viewport.width > 0 && container.width > 0
       ? ((viewportX - container.left) / container.width) * 100
       : 50;
+
   const localY =
     viewport.height > 0 && container.height > 0
       ? ((viewportY - container.top) / container.height) * 100
