@@ -124,6 +124,7 @@ export async function openAndroidAppSettings(): Promise<boolean> {
 
   try {
     const result = await AndroidRuntimePermissions.openAppSettings();
+
     return result.opened;
   } catch {
 
