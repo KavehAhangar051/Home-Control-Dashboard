@@ -76,6 +76,8 @@ type ToastEntry = ToastOptions & { id: number; tone: ToastTone };
 
 type TimerEntry = { handle: ReturnType<typeof setTimeout>; startedAt: number; remaining: number };
 
+type ToastStackItemStyle = CSSProperties & { "--hc-toast-depth": number };
+
 type Announcement = {
   polite: { id: number; text: string } | null;
   assertive: { id: number; text: string } | null;
@@ -408,7 +410,7 @@ export function ToastProvider({
               <m.div
                 key={toast.id}
                 data-toast-stack-item
-                style={{ "--hc-toast-depth": stackDepth } as CSSProperties}
+                style={{ "--hc-toast-depth": stackDepth } satisfies ToastStackItemStyle}
                 layout={!reducedMotion ? "position" : false}
                 layoutDependency={toastLayoutDependency}
                 initial={
