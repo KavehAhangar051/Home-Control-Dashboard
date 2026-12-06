@@ -185,7 +185,7 @@ export const SpatialSegmentHtmlCard = React.memo(function SpatialSegmentHtmlCard
 }: SpatialSegmentHtmlCardProps) {
   const isPinOn = useIoTStore((s) => Boolean(s.pinsState[segment.pin]));
 
-  const { effectivePinOn, isPending, handleTogglePinOptimistic, handleSetPinStateOptimistic } =
+  const { effectivePinOn, handleTogglePinOptimistic, handleSetPinStateOptimistic } =
     useOptimisticPinState({
       isPinOn,
       onTogglePin,
