@@ -47,7 +47,6 @@ export type AddSegmentErrorField =
   | "form"
   | "local-pin"
   | "remote-pin"
-  | "adc-threshold"
   | "output-category";
 
 export type OnAddSegmentFn = (
