@@ -100,6 +100,9 @@ export function AnalogRangeRuleCard({
               {isEnabled ? "در انتظار ورود به بازه" : "این بازه غیرفعال است"}
             </span>
           )}
+          <span className="inline-flex items-center rounded-md border border-border-color/70 bg-bg-primary/60 px-2.5 py-1 text-[11px] font-medium tabular-nums text-text-muted">
+            ورود {rule.onEnterActions?.length ?? 0} · خروج {rule.onExitActions?.length ?? 0}
+          </span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -179,7 +182,7 @@ export function AnalogRangeRuleCard({
             <span className="text-[11px] text-text-muted">مقادیر بر اساس {valueUnit}</span>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="min-w-0 space-y-2 rounded-xl border border-border-color/70 bg-bg-primary/55 p-3">
+            <div className="min-w-0 space-y-2 rounded-xl border border-border-color/70 bg-bg-primary/55 p-3">
             <div className="flex min-h-5 items-center justify-between gap-2">
               <Label htmlFor={minId} className="font-semibold">
                 حداقل ({valueUnit})
@@ -283,7 +286,7 @@ export function AnalogRangeRuleCard({
               }}
               className="h-11 bg-bg-primary p-2.5 rounded-lg text-left font-mono text-base tabular-nums sm:text-sm"
             />
-          </div>
+            </div>
           </div>
         </section>
 

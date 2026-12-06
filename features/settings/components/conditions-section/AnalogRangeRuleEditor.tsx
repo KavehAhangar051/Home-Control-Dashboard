@@ -230,7 +230,7 @@ export function AnalogRangeRuleEditor({ segment, ranges, onUpdate }: AnalogRange
                 ADC {liveValue}/{maxAdcValue} · {livePercent}%
               </span>
               <span dir="ltr" className="font-mono text-xs tabular-nums text-text-muted">
-                ~{liveVoltage.toFixed(2)}V
+                ~{liveVoltage}V
               </span>
             </div>
           </div>
