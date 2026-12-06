@@ -428,7 +428,6 @@ export const SpatialSegmentHtmlCard = React.memo(function SpatialSegmentHtmlCard
             <CardBody
               segment={segment}
               isPinOn={effectivePinOn}
-              isPending={isPending}
               isCompact={isCompact}
               isUltraCompact={isUltraCompact}
               hasExternalHeader

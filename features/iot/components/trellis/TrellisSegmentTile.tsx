@@ -189,7 +189,6 @@ export default React.memo(function TrellisSegmentTile({
         <CardBody
           segment={segment}
           isPinOn={effectivePinOn}
-          isPending={isPending}
           isCompact={compact}
           isUltraCompact={false}
           mode={mode}

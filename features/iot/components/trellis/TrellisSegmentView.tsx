@@ -209,7 +209,6 @@ export default function TrellisSegmentView({
         <CardBody
           segment={segment}
           isPinOn={effectivePinOn}
-          isPending={isPending}
           isCompact={isCompact}
           isUltraCompact={isUltraCompact}
           mode={mode}
