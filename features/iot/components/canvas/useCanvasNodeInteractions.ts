@@ -7,7 +7,6 @@ import { replaceStoredCanvasNodes } from "./canvasStorage";
 import type { CanvasTransientNodeGeometryStore } from "./canvasTransientNodeGeometry";
 import type {
   CanvasNodeRect,
-  CanvasResizeDirection,
   CanvasSizePreset,
   CanvasSubMode,
   CanvasViewport,
