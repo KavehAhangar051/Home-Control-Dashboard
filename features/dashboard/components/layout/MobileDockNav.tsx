@@ -48,7 +48,10 @@ import { useIoTStore } from "@/features/iot/hooks/useIoTStore";
 import { scheduleIdleTask } from "@/lib/asyncScheduler";
 import { triggerHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
-import { preloadWorkspaceSection } from "./preloadWorkspaceSection";
+import {
+  createRetryablePreloader,
+  preloadWorkspaceSection,
+} from "./preloadWorkspaceSection";
 
 type MobileDockTabId = WorkspaceView | "macros";
 
@@ -77,8 +80,12 @@ const DISPLAY_MODE_OPTIONS: ReadonlyArray<{
 const DIRECT_NAV_VIEWS: readonly MobileDockTabId[] = ["home", "lighting"];
 const DOCK_PANEL_PRELOAD_DELAY_MS = 460;
 
+const preloadMobileDockMacrosPanelOnce = createRetryablePreloader(
+  () => import("./MobileDockMacrosPanel"),
+);
+
 function preloadMobileDockMacrosPanel() {
-  void import("./MobileDockMacrosPanel").catch((cause: unknown) => {
+  void preloadMobileDockMacrosPanelOnce().catch((cause: unknown) => {
     console.warn("[MobileDock] Could not preload macros panel:", cause);
   });
 }
