@@ -45,14 +45,17 @@ export function useVoiceCommandHandler(options: UseVoiceCommandHandlerOptions = 
     }
 
     const { voiceCommands: configuredCommands, segments: configuredSegments } = useIoTStore.getState();
+
     const contextualPhrases = Array.from(
       new Set(
         [
           ...(configuredCommands ?? []).map((command) => command.phrase),
           ...configuredSegments.map((segment) => segment.title),
-        ]
-          .map((phrase) => phrase.trim())
-          .filter(Boolean),
+        ].flatMap((phrase) => {
+          const trimmedPhrase = phrase.trim();
+
+          return trimmedPhrase ? [trimmedPhrase] : [];
+        }),
       ),
     ).slice(0, 100);
 
