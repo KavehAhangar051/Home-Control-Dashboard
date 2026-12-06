@@ -44,6 +44,18 @@ export function useVoiceCommandHandler(options: UseVoiceCommandHandlerOptions = 
       setActiveSettingsTab("voice");
     }
 
+    const { voiceCommands: configuredCommands, segments: configuredSegments } = useIoTStore.getState();
+    const contextualPhrases = Array.from(
+      new Set(
+        [
+          ...(configuredCommands ?? []).map((command) => command.phrase),
+          ...configuredSegments.map((segment) => segment.title),
+        ]
+          .map((phrase) => phrase.trim())
+          .filter(Boolean),
+      ),
+    ).slice(0, 100);
+
     startListening((finalTranscript) => {
       const { voiceCommands, macros, segments } = useIoTStore.getState();
       executeVoiceCommand(finalTranscript, {
@@ -54,7 +66,7 @@ export function useVoiceCommandHandler(options: UseVoiceCommandHandlerOptions = 
         handleBatchPinState,
         showToast,
       });
-    });
+    }, { contextualPhrases });
   };
 
   const releasePointer = (e: PointerEvent) => {
