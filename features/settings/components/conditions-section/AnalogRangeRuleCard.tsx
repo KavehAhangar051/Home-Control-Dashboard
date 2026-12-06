@@ -183,109 +183,109 @@ export function AnalogRangeRuleCard({
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="min-w-0 space-y-2 rounded-xl border border-border-color/70 bg-bg-primary/55 p-3">
-            <div className="flex min-h-5 items-center justify-between gap-2">
-              <Label htmlFor={minId} className="font-semibold">
-                حداقل ({valueUnit})
-              </Label>
-              <span dir="ltr" className="font-mono text-xs text-text-muted tabular-nums">
-                {minPercent}%
-              </span>
+              <div className="flex min-h-5 items-center justify-between gap-2">
+                <Label htmlFor={minId} className="font-semibold">
+                  حداقل ({valueUnit})
+                </Label>
+                <span dir="ltr" className="font-mono text-xs text-text-muted tabular-nums">
+                  {minPercent}%
+                </span>
+              </div>
+              <Input
+                id={minId}
+                aria-label={`حداقل مقدار بازه ${index + 1}`}
+                aria-invalid={isInvertedBounds}
+                aria-describedby={isInvertedBounds ? boundsHintId : undefined}
+                type="number"
+                dir="ltr"
+                min={0}
+                max={maxAdcValue}
+                step={valuePrecision > 0 ? 0.1 : 1}
+                value={Number(rule.minValue.toFixed(valuePrecision))}
+                onChange={(e) => {
+                  const parsed =
+                    valuePrecision > 0
+                      ? Number.parseFloat(e.target.value)
+                      : Number.parseInt(e.target.value, 10);
+
+                  const next = Number.isFinite(parsed)
+                    ? Math.min(maxAdcValue, Math.max(0, parsed))
+                    : 0;
+
+                  onUpdate({ minValue: next });
+                }}
+                className="h-11 bg-bg-primary p-2.5 rounded-lg text-left font-mono text-base tabular-nums sm:text-sm"
+              />
             </div>
-            <Input
-              id={minId}
-              aria-label={`حداقل مقدار بازه ${index + 1}`}
-              aria-invalid={isInvertedBounds}
-              aria-describedby={isInvertedBounds ? boundsHintId : undefined}
-              type="number"
-              dir="ltr"
-              min={0}
-              max={maxAdcValue}
-              step={valuePrecision > 0 ? 0.1 : 1}
-              value={Number(rule.minValue.toFixed(valuePrecision))}
-              onChange={(e) => {
-                const parsed =
-                  valuePrecision > 0
-                    ? Number.parseFloat(e.target.value)
-                    : Number.parseInt(e.target.value, 10);
 
-                const next = Number.isFinite(parsed)
-                  ? Math.min(maxAdcValue, Math.max(0, parsed))
-                  : 0;
+            <div className="min-w-0 space-y-2 rounded-xl border border-border-color/70 bg-bg-primary/55 p-3">
+              <div className="flex min-h-5 items-center justify-between gap-2">
+                <Label htmlFor={maxId} className="font-semibold">
+                  حداکثر ({valueUnit})
+                </Label>
+                <span dir="ltr" className="font-mono text-xs text-text-muted tabular-nums">
+                  {maxPercent}%
+                </span>
+              </div>
+              <Input
+                id={maxId}
+                aria-label={`حداکثر مقدار بازه ${index + 1}`}
+                aria-invalid={isInvertedBounds}
+                aria-describedby={isInvertedBounds ? boundsHintId : undefined}
+                type="number"
+                dir="ltr"
+                min={0}
+                max={maxAdcValue}
+                step={valuePrecision > 0 ? 0.1 : 1}
+                value={Number(rule.maxValue.toFixed(valuePrecision))}
+                onChange={(e) => {
+                  const parsed =
+                    valuePrecision > 0
+                      ? Number.parseFloat(e.target.value)
+                      : Number.parseInt(e.target.value, 10);
 
-                onUpdate({ minValue: next });
-              }}
-              className="h-11 bg-bg-primary p-2.5 rounded-lg text-left font-mono text-base tabular-nums sm:text-sm"
-            />
-          </div>
+                  const next = Number.isFinite(parsed)
+                    ? Math.min(maxAdcValue, Math.max(0, parsed))
+                    : 0;
 
-          <div className="min-w-0 space-y-2 rounded-xl border border-border-color/70 bg-bg-primary/55 p-3">
-            <div className="flex min-h-5 items-center justify-between gap-2">
-              <Label htmlFor={maxId} className="font-semibold">
-                حداکثر ({valueUnit})
-              </Label>
-              <span dir="ltr" className="font-mono text-xs text-text-muted tabular-nums">
-                {maxPercent}%
-              </span>
+                  onUpdate({ maxValue: next });
+                }}
+                className="h-11 bg-bg-primary p-2.5 rounded-lg text-left font-mono text-base tabular-nums sm:text-sm"
+              />
             </div>
-            <Input
-              id={maxId}
-              aria-label={`حداکثر مقدار بازه ${index + 1}`}
-              aria-invalid={isInvertedBounds}
-              aria-describedby={isInvertedBounds ? boundsHintId : undefined}
-              type="number"
-              dir="ltr"
-              min={0}
-              max={maxAdcValue}
-              step={valuePrecision > 0 ? 0.1 : 1}
-              value={Number(rule.maxValue.toFixed(valuePrecision))}
-              onChange={(e) => {
-                const parsed =
-                  valuePrecision > 0
-                    ? Number.parseFloat(e.target.value)
-                    : Number.parseInt(e.target.value, 10);
 
-                const next = Number.isFinite(parsed)
-                  ? Math.min(maxAdcValue, Math.max(0, parsed))
-                  : 0;
+            <div className="min-w-0 space-y-2 rounded-xl border border-border-color/70 bg-bg-primary/55 p-3">
+              <div className="flex min-h-5 items-center justify-between gap-2">
+                <Label htmlFor={hystId} className="font-semibold">
+                  مقدار هیسترزیس ({valueUnit})
+                </Label>
+                <span dir="ltr" className="font-mono text-xs text-text-muted tabular-nums">
+                  0..{maxHysteresis.toFixed(valuePrecision)}
+                </span>
+              </div>
+              <Input
+                id={hystId}
+                aria-label={`هیسترزیس بازه ${index + 1}`}
+                type="number"
+                dir="ltr"
+                min={0}
+                max={maxHysteresis}
+                step={valuePrecision > 0 ? 0.1 : 1}
+                value={Number(rule.hysteresis.toFixed(valuePrecision))}
+                onChange={(e) => {
+                  const parsed =
+                    valuePrecision > 0
+                      ? Number.parseFloat(e.target.value)
+                      : Number.parseInt(e.target.value, 10);
 
-                onUpdate({ maxValue: next });
-              }}
-              className="h-11 bg-bg-primary p-2.5 rounded-lg text-left font-mono text-base tabular-nums sm:text-sm"
-            />
-          </div>
+                  const next = Number.isFinite(parsed)
+                    ? Math.min(maxHysteresis, Math.max(0, parsed))
+                    : 0;
 
-          <div className="min-w-0 space-y-2 rounded-xl border border-border-color/70 bg-bg-primary/55 p-3">
-            <div className="flex min-h-5 items-center justify-between gap-2">
-              <Label htmlFor={hystId} className="font-semibold">
-                مقدار هیسترزیس ({valueUnit})
-              </Label>
-              <span dir="ltr" className="font-mono text-xs text-text-muted tabular-nums">
-                0..{maxHysteresis.toFixed(valuePrecision)}
-              </span>
-            </div>
-            <Input
-              id={hystId}
-              aria-label={`هیسترزیس بازه ${index + 1}`}
-              type="number"
-              dir="ltr"
-              min={0}
-              max={maxHysteresis}
-              step={valuePrecision > 0 ? 0.1 : 1}
-              value={Number(rule.hysteresis.toFixed(valuePrecision))}
-              onChange={(e) => {
-                const parsed =
-                  valuePrecision > 0
-                    ? Number.parseFloat(e.target.value)
-                    : Number.parseInt(e.target.value, 10);
-
-                const next = Number.isFinite(parsed)
-                  ? Math.min(maxHysteresis, Math.max(0, parsed))
-                  : 0;
-
-                onUpdate({ hysteresis: next });
-              }}
-              className="h-11 bg-bg-primary p-2.5 rounded-lg text-left font-mono text-base tabular-nums sm:text-sm"
-            />
+                  onUpdate({ hysteresis: next });
+                }}
+                className="h-11 bg-bg-primary p-2.5 rounded-lg text-left font-mono text-base tabular-nums sm:text-sm"
+              />
             </div>
           </div>
         </section>
