@@ -83,7 +83,10 @@ export function SpeechModelManager() {
       await refresh();
       showToast(model ? "مدل محلی برای تشخیص گفتار فعال شد." : "سرویس تشخیص گفتار اندروید فعال شد.", "success");
     } catch (error) {
-      showToast(error instanceof Error ? error.message : "تغییر موتور تشخیص گفتار ناموفق بود.", "error");
+      showToast(
+        error instanceof Error ? error.message : "تغییر موتور تشخیص گفتار ناموفق بود.",
+        "error",
+      );
     } finally { setBusy(false); }
   };
 
@@ -141,7 +144,7 @@ export function SpeechModelManager() {
                     {active && <span className="rounded-md bg-accent3/10 px-1.5 py-0.5 text-[10px] text-accent3">فعال</span>}
                   </div>
                   <p className="mt-1 text-[10px] text-text-muted" dir="ltr">
-                    {model.language === "fa-IR" ? "فارسی" : model.language} · {formatModelSize(model.sizeBytes)}
+                    `${model.language === "fa-IR" ? "فارسی" : model.language} · ${formatModelSize(model.sizeBytes)}`
                   </p>
                 </div>
                 <button type="button" onClick={() => void handleActivate(model)} disabled={busy || isListening || active}
