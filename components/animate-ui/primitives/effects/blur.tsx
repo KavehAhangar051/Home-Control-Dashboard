@@ -40,13 +40,10 @@ const DEFAULT_BLUR_EXIT = {
 } as const;
 
 function resolveBlurExit(transition: Transition | undefined) {
-  if (
-    transition &&
-    typeof transition === "object" &&
-    "duration" in transition &&
-    isJsonNumber(transition.duration)
-  ) {
-    const scaled = Number((transition.duration * DURATION.exitRatio).toFixed(3));
+  const duration = transition == null ? undefined : Reflect.get(Object(transition), "duration");
+
+  if (isJsonNumber(duration)) {
+    const scaled = Number((duration * DURATION.exitRatio).toFixed(3));
 
     return {
       opacity: 0,
@@ -58,10 +55,10 @@ function resolveBlurExit(transition: Transition | undefined) {
   return DEFAULT_BLUR_EXIT;
 }
 
-function hasNumericTransitionDelay(value: Transition): value is Transition & { delay: number } {
-  return (
-    typeof value === "object" && value !== null && "delay" in value && isJsonNumber(value.delay)
-  );
+function getNumericTransitionDelay(value: Transition): number {
+  const delay = Reflect.get(Object(value), "delay");
+
+  return isJsonNumber(delay) ? delay : 0;
 }
 
 function buildBlurTransition(transition: Transition | undefined, delayMs: number): Transition {
