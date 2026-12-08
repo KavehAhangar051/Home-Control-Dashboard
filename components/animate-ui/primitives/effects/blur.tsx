@@ -47,12 +47,12 @@ interface TransitionTiming {
 function parseTransitionTiming(value: Transition | undefined): TransitionTiming {
   if (value == null) return {};
 
-  // SAFETY: Only optional timing fields are read; each is validated as a finite number.
-  const candidate = value as unknown as TransitionTiming;
+  const duration = Object.getOwnPropertyDescriptor(value, "duration")?.value;
+  const delay = Object.getOwnPropertyDescriptor(value, "delay")?.value;
 
   return {
-    duration: isJsonNumber(candidate.duration) ? candidate.duration : undefined,
-    delay: isJsonNumber(candidate.delay) ? candidate.delay : undefined,
+    duration: isJsonNumber(duration) ? duration : undefined,
+    delay: isJsonNumber(delay) ? delay : undefined,
   };
 }
 
