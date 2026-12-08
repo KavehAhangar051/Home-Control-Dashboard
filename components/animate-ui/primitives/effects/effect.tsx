@@ -39,16 +39,9 @@ export interface EffectProps extends HTMLMotionProps<"div"> {
   inViewOnce?: boolean;
 }
 
-export interface EffectsProps extends Omit<EffectProps, "children"> {
-  children: React.ReactNode;
-  /** Stagger step in milliseconds between siblings. Default: `0`. */
-  holdDelay?: number;
-}
-
 const DEFAULT_SLIDE_OFFSET = 18;
 const DEFAULT_BLUR_PX = 8;
 const MAX_BLUR_PX = 16;
-const MAX_STAGGER_BUDGET_MS = 480;
 
 const DEFAULT_EFFECT_TRANSITION: Transition = {
   duration: 0.32,
@@ -342,31 +335,4 @@ function Effect({
   );
 }
 
-/**
- * Staggered `Effects` container with crisp sibling choreography (capped under 480ms).
- */
-function Effects({ children, delay = 0, holdDelay = 0, ...props }: EffectsProps) {
-  const items = React.Children.toArray(children);
-
-  const cappedHold =
-    items.length > 1 && holdDelay > 0
-      ? Math.min(holdDelay, Math.floor(MAX_STAGGER_BUDGET_MS / (items.length - 1)))
-      : holdDelay;
-
-  return (
-    <>
-      {items.map((child, index) => (
-        <Effect
-          key={React.isValidElement(child) && child.key != null ? child.key : index}
-          delay={delay + index * cappedHold}
-          {...props}
-        >
-          {child}
-        </Effect>
-      ))}
-    </>
-  );
-}
-
-/** @public */
-export { Effect, Effects };
+export { Effect };
