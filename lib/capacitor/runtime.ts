@@ -13,14 +13,13 @@ type WindowWithCapacitor = Window & {
 export function isCapacitorNativePlatform(): boolean {
   if (typeof window === "undefined") return false;
 
-  // SAFETY: Capacitor injects this bridge into its WebView; calls are guarded below.\n  const capacitor = Reflect.get(window, "Capacitor") as WindowWithCapacitor["Capacitor"] | undefined;
+  // SAFETY: Capacitor injects this bridge into its WebView; calls are guarded below.
+  const capacitor = Reflect.get(window, "Capacitor") as WindowWithCapacitor["Capacitor"] | undefined;
 
-  if (typeof capacitor?.isNativePlatform === "function") {
-    try {
-      return capacitor.isNativePlatform();
-    } catch {
-      return false;
-    }
+  try {
+    return capacitor?.isNativePlatform?.() === true;
+  } catch {
+    return false;
   }
 
   const platform = getCapacitorPlatform();
@@ -31,15 +30,14 @@ export function isCapacitorNativePlatform(): boolean {
 export function getCapacitorPlatform(): string {
   if (typeof window === "undefined") return "web";
 
-  const capacitor = (window as WindowWithCapacitor).Capacitor;
+  // SAFETY: Capacitor injects this bridge into its WebView; optional calls are guarded below.
+  const capacitor = Reflect.get(window, "Capacitor") as WindowWithCapacitor["Capacitor"] | undefined;
 
-  if (typeof capacitor?.getPlatform === "function") {
-    try {
-      return capacitor.getPlatform();
-    } catch {
-      return "web";
-    }
+  try {
+    const platform = capacitor?.getPlatform?.();
+
+    return typeof platform === "string" ? platform : "web";
+  } catch {
+    return "web";
   }
-
-  return "web";
 }
