@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/hugeicons-groups/navigation";
 import type { WorkspaceView } from "@/features/iot/hooks/store/types";
 
+/** @public */
 export {
   AUTOMATIONS_TABS,
   type AutomationsTabId,
