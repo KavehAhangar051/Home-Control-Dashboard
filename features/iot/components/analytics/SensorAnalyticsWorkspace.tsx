@@ -141,6 +141,7 @@ export default function SensorAnalyticsWorkspace() {
   const cutoff = Date.now() - selectedRange.duration;
   const chartPoints = allPoints.filter((point) => point.at >= cutoff);
   const statistics = getSensorStatistics(chartPoints);
+  const connectionOnline = isLocalConnected || isMqttOnline;
   const latestValue = connectionOnline ? currentValue ?? statistics?.latest ?? null : statistics?.latest ?? null;
 
   const chartGeometry = useMemo(() => {
@@ -159,8 +160,6 @@ export default function SensorAnalyticsWorkspace() {
     });
     return points.join(" ");
   }, [chartPoints]);
-
-  const connectionOnline = isLocalConnected || isMqttOnline;
 
   const clearSelectedHistory = () => {
     if (!selectedSensor) return;
@@ -312,7 +311,7 @@ export default function SensorAnalyticsWorkspace() {
                   <Activity className="size-7 text-text-muted" aria-hidden="true" />
                   <p className="text-sm font-semibold text-text-primary">داده کافی برای رسم نمودار وجود ندارد</p>
                   <p className="max-w-sm text-xs leading-5 text-text-secondary">
-                    تا ثبت حداقل دو نمونه صبر کنید. نمونه‌برداری هر ۳۰ ثانیه و فقط هنگام باز بودن این بخش و فعال بودن صفحه انجام می‌شود.
+                    نمونه‌برداری هر ۳۰ ثانیه هنگام باز بودن داشبورد، فعال بودن صفحه و برقرار بودن ارتباط سخت‌افزار انجام می‌شود.
                   </p>
                 </div>
               )}
