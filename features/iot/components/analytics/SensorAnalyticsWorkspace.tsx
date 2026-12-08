@@ -15,6 +15,7 @@ import {
   getSensorStatistics,
   normalizeSensorHistory,
   SENSOR_HISTORY_STORAGE_KEY,
+  SENSOR_HISTORY_UPDATED_EVENT,
   type SensorHistory,
 } from "./sensorAnalytics";
 
@@ -122,45 +123,17 @@ export default function SensorAnalyticsWorkspace() {
   const unit = selectedSensor ? getSensorUnit(selectedSensor) : "";
 
   useEffect(() => {
-    const stored = readStoredHistory();
-    historyRef.current = stored;
-    setHistory(stored);
-
-    const sample = () => {
-      const state = useIoTStore.getState();
-      if (!state.isPageVisible || document.visibilityState === "hidden") return;
-      const now = Date.now();
-      let next = historyRef.current;
-
-      for (const segment of state.segments) {
-        if (segment.type !== "analog_input" || segment.isVirtual) continue;
-        const value = readSensorValue(segment, state.pinsAnalogValue);
-        if (value === null) continue;
-        const previous = next[segment.id]?.at(-1);
-        if (previous && now - previous.at < SAMPLE_INTERVAL_MS - 1000) continue;
-        next = appendSensorHistory(next, segment.id, value, now);
-      }
-
-      if (next === historyRef.current) return;
+    const syncHistory = (event?: Event) => {
+      const detail = (event as CustomEvent<SensorHistory> | undefined)?.detail;
+      const next = detail ? normalizeSensorHistory(detail) : readStoredHistory();
       historyRef.current = next;
       setHistory(next);
-      try {
-        window.localStorage.setItem(SENSOR_HISTORY_STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // Analytics history is best-effort when browser storage is unavailable or full.
-      }
     };
+    const handleHistoryUpdate = (event: Event) => syncHistory(event);
 
-    sample();
-    const intervalId = window.setInterval(sample, SAMPLE_INTERVAL_MS);
-    const onVisibilityChange = () => {
-      if (document.visibilityState === "visible") sample();
-    };
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    return () => {
-      window.clearInterval(intervalId);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-    };
+    syncHistory();
+    window.addEventListener(SENSOR_HISTORY_UPDATED_EVENT, handleHistoryUpdate);
+    return () => window.removeEventListener(SENSOR_HISTORY_UPDATED_EVENT, handleHistoryUpdate);
   }, []);
 
   const selectedRange = RANGE_OPTIONS.find((option) => option.id === rangeId) ?? RANGE_OPTIONS[0];
@@ -168,7 +141,7 @@ export default function SensorAnalyticsWorkspace() {
   const cutoff = Date.now() - selectedRange.duration;
   const chartPoints = allPoints.filter((point) => point.at >= cutoff);
   const statistics = getSensorStatistics(chartPoints);
-  const latestValue = currentValue ?? statistics?.latest ?? null;
+  const latestValue = connectionOnline ? currentValue ?? statistics?.latest ?? null : statistics?.latest ?? null;
 
   const chartGeometry = useMemo(() => {
     if (chartPoints.length < 2) return null;
@@ -200,6 +173,7 @@ export default function SensorAnalyticsWorkspace() {
     } catch {
       // Keep the in-memory view usable even if storage is blocked.
     }
+    window.dispatchEvent(new CustomEvent(SENSOR_HISTORY_UPDATED_EVENT, { detail: next }));
   };
 
   if (sensors.length === 0) {
