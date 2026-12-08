@@ -61,13 +61,10 @@ const DEFAULT_EFFECT_EXIT_TRANSITION: Transition = {
 };
 
 function resolveEffectExitTransition(transition: Transition | undefined): Transition {
-  if (
-    transition &&
-    typeof transition === "object" &&
-    "duration" in transition &&
-    isJsonNumber(transition.duration)
-  ) {
-    const scaled = Number((transition.duration * DURATION.exitRatio).toFixed(3));
+  const duration = transition == null ? undefined : Reflect.get(Object(transition), "duration");
+
+  if (isJsonNumber(duration)) {
+    const scaled = Number((duration * DURATION.exitRatio).toFixed(3));
 
     return {
       duration: Math.min(0.18, Math.max(0.06, scaled)),
@@ -159,10 +156,10 @@ function buildEffectTargets(params: {
   };
 }
 
-function hasNumericTransitionDelay(value: Transition): value is Transition & { delay: number } {
-  return (
-    typeof value === "object" && value !== null && "delay" in value && isJsonNumber(value.delay)
-  );
+function getNumericTransitionDelay(value: Transition): number {
+  const delay = Reflect.get(Object(value), "delay");
+
+  return isJsonNumber(delay) ? delay : 0;
 }
 
 function buildEffectTransition(transition: Transition | undefined, delayMs: number): Transition {
