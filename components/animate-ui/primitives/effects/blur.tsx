@@ -70,7 +70,7 @@ function buildBlurTransition(transition: Transition | undefined, delayMs: number
 
   if (extraDelay === 0) return base;
 
-  const baseDelay = hasNumericTransitionDelay(base) ? base.delay : 0;
+  const baseDelay = getNumericTransitionDelay(base);
 
   return { ...base, delay: baseDelay + extraDelay };
 }
