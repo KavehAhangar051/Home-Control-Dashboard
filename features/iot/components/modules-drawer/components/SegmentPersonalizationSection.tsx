@@ -66,8 +66,6 @@ export default function SegmentPersonalizationSection() {
 
   const setSegmentPersonalization = usePreferencesStore((state) => state.setSegmentPersonalization);
 
-  const resetSegmentPersonalization = usePreferencesStore((state) => state.resetSegmentPersonalization);
-
   const selectedSegment = editableSegments.find((segment) => segment.id === selectedSegmentId);
   const isAnalogOutput = selectedSegment ? isAnalogOutputSegment(selectedSegment) : false;
   const selectedSliderVariant = draftPersonalization.sliderVariant ?? "auto";
