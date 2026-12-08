@@ -13,7 +13,6 @@ export {
   AUTOMATIONS_TABS,
   type AutomationsTabId,
   LIGHTING_TABS,
-  type LightingTabId,
   MODULES_TABS,
   type ModulesTabId,
   resolveSettingsTabId,
