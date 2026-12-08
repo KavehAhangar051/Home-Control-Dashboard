@@ -37,8 +37,6 @@ export function isCapacitorNativePlatform(): boolean {
 export function getCapacitorPlatform(): string {
   const capacitor = readCapacitorBridge();
 
-  if (typeof window === "undefined") return "web";
-
   try {
     const platform = capacitor?.getPlatform?.();
 
