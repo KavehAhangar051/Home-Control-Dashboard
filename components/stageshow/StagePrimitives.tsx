@@ -133,6 +133,7 @@ export function StageDimmerBar({
  * Fixed-footprint binary vertical rolling label with local soft vertical mask
  * so status transitions move cleanly in place without pushing neighbors.
  */
+/** @public */
 export function StageRollLabel({
   active,
   idleText,
