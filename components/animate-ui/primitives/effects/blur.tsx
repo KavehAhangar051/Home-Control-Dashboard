@@ -5,7 +5,7 @@ import { m, useInView } from "motion/react";
 import * as React from "react";
 import { useDashboardReducedMotion } from "@/components/motion/use-dashboard-reduced-motion";
 import { DURATION, EASE_OUT } from "@/lib/ease";
-import { isJsonNumber, isJsonObject } from "@/lib/json";
+import { isJsonNumber } from "@/lib/json";
 import { cn } from "@/lib/utils";
 
 type InViewMargin = NonNullable<Parameters<typeof useInView>[1]>["margin"];
@@ -45,11 +45,14 @@ interface TransitionTiming {
 }
 
 function parseTransitionTiming(value: Transition | undefined): TransitionTiming {
-  if (!isJsonObject(value)) return {};
+  if (value == null) return {};
+
+  // SAFETY: Only optional timing fields are read; each is validated as a finite number.
+  const candidate = value as unknown as TransitionTiming;
 
   return {
-    duration: isJsonNumber(value.duration) ? value.duration : undefined,
-    delay: isJsonNumber(value.delay) ? value.delay : undefined,
+    duration: isJsonNumber(candidate.duration) ? candidate.duration : undefined,
+    delay: isJsonNumber(candidate.delay) ? candidate.delay : undefined,
   };
 }
 
