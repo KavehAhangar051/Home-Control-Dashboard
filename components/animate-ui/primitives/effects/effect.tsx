@@ -5,7 +5,7 @@ import { m, useInView } from "motion/react";
 import * as React from "react";
 import { useDashboardReducedMotion } from "@/components/motion/use-dashboard-reduced-motion";
 import { DURATION, EASE_OUT } from "@/lib/ease";
-import { isJsonNumber } from "@/lib/json";
+import { isJsonNumber, isJsonObject } from "@/lib/json";
 import { cn } from "@/lib/utils";
 
 export type SlideDirection = "up" | "down" | "left" | "right";
@@ -60,10 +60,24 @@ const DEFAULT_EFFECT_EXIT_TRANSITION: Transition = {
   ease: EASE_OUT,
 };
 
-function resolveEffectExitTransition(transition: Transition | undefined): Transition {
-  const duration = transition == null ? undefined : Reflect.get(Object(transition), "duration");
+interface TransitionTiming {
+  duration?: number;
+  delay?: number;
+}
 
-  if (isJsonNumber(duration)) {
+function parseTransitionTiming(value: Transition | undefined): TransitionTiming {
+  if (!isJsonObject(value)) return {};
+
+  return {
+    duration: isJsonNumber(value.duration) ? value.duration : undefined,
+    delay: isJsonNumber(value.delay) ? value.delay : undefined,
+  };
+}
+
+function resolveEffectExitTransition(transition: Transition | undefined): Transition {
+  const { duration } = parseTransitionTiming(transition);
+
+  if (duration !== undefined) {
     const scaled = Number((duration * DURATION.exitRatio).toFixed(3));
 
     return {
@@ -157,9 +171,7 @@ function buildEffectTargets(params: {
 }
 
 function getNumericTransitionDelay(value: Transition): number {
-  const delay = Reflect.get(Object(value), "delay");
-
-  return isJsonNumber(delay) ? delay : 0;
+  return parseTransitionTiming(value).delay ?? 0;
 }
 
 function buildEffectTransition(transition: Transition | undefined, delayMs: number): Transition {
