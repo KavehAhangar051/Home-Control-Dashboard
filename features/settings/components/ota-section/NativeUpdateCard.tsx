@@ -217,8 +217,11 @@ export default function NativeUpdateCard({ currentVersion }: { currentVersion: s
                 <ExternalLink className="size-3.5 opacity-70" aria-hidden="true" />
               </button>
               <p className="text-[11px] leading-5 text-text-muted">
-                نسخه متناسب با معماری پردازنده انتخاب شده است. فایل در مرورگر سیستم دریافت می‌شود؛
-                پس از دانلود، APK را باز کن و نصب را در Android تأیید کن. برنامه را حذف نکن.
+                {release.selectedAbi
+                  ? "نسخه متناسب با معماری پردازنده انتخاب شده است."
+                  : "نسخه عمومی برای سازگاری با این دستگاه انتخاب شده است."}{" "}
+                فایل در مرورگر سیستم دریافت می‌شود؛ پس از دانلود، APK را باز کن و نصب را در Android
+                تأیید کن. برنامه را حذف نکن.
               </p>
               {opened && (
                 <p role="status" className="text-xs text-emerald-600">

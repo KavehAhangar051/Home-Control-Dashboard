@@ -314,7 +314,7 @@ export async function fetchLatestNativeRelease(
     asset: GitHubReleaseAsset | undefined,
     expectedName: string,
   ): NativeApkDownload | null => {
-    if (!asset || asset.name !== expectedName) return null;
+    if (!asset || asset.name !== expectedName || asset.size <= 0) return null;
     const digestMatch = /^sha256:([a-f0-9]{64})$/i.exec(asset.digest ?? "");
     if (!digestMatch) return null;
 

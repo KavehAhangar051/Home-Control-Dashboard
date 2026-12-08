@@ -572,6 +572,46 @@ jobs:
             fi
             "$ZIPALIGN" -c -v 4 "$APK"
           done
+
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          universal = Path("Home-Control-Dashboard.apk")
+          expected_abis = {"arm64-v8a", "armeabi-v7a", "x86"}
+
+          def packaged_abis(apk):
+              with ZipFile(apk) as archive:
+                  return {
+                      entry.split("/")[1]
+                      for entry in archive.namelist()
+                      if entry.startswith("lib/") and entry.endswith(".so") and len(entry.split("/")) > 2
+                  }
+
+          universal_abis = packaged_abis(universal)
+          if not expected_abis.issubset(universal_abis):
+              raise SystemExit(
+                  "Universal APK is missing Vosk native ABIs: "
+                  + ", ".join(sorted(expected_abis - universal_abis))
+              )
+
+          universal_size = universal.stat().st_size
+          for abi in sorted(expected_abis):
+              apk = Path(f"Home-Control-Dashboard-{abi}.apk")
+              packaged = packaged_abis(apk)
+              if packaged != {abi}:
+                  raise SystemExit(
+                      f"{apk.name} must contain only {abi} native libraries; found {sorted(packaged)}."
+                  )
+              size = apk.stat().st_size
+              if size >= universal_size:
+                  raise SystemExit(
+                      f"{apk.name} is not smaller than the universal APK ({size} >= {universal_size})."
+                  )
+              savings = (1 - size / universal_size) * 100
+              print(f"{abi}: {size:,} bytes; {savings:.1f}% smaller than universal.")
+          PY
+
           jarsigner -verify "Home-Control-Dashboard.aab" >/dev/null
           AAB_CERT_SHA256="$(keytool -printcert -jarfile Home-Control-Dashboard.aab | awk -F': ' '/SHA256:/{gsub(":", "", $2); print toupper($2); exit}')"
           if [[ "$AAB_CERT_SHA256" != "$ANDROID_SIGNING_CERT_SHA256" ]]; then
