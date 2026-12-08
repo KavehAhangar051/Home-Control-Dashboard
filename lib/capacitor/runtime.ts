@@ -17,7 +17,10 @@ export function isCapacitorNativePlatform(): boolean {
   const capacitor = Reflect.get(window, "Capacitor") as WindowWithCapacitor["Capacitor"] | undefined;
 
   try {
-    return capacitor?.isNativePlatform?.() === true;
+    const nativeResult = capacitor?.isNativePlatform?.();
+
+    if (nativeResult === true) return true;
+    if (nativeResult === false) return false;
   } catch {
     return false;
   }
@@ -36,7 +39,7 @@ export function getCapacitorPlatform(): string {
   try {
     const platform = capacitor?.getPlatform?.();
 
-    return typeof platform === "string" ? platform : "web";
+    return platform ?? "web";
   } catch {
     return "web";
   }
