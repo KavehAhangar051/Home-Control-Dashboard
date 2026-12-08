@@ -353,4 +353,5 @@ function Effects({ children, delay = 0, holdDelay = 0, ...props }: EffectsProps)
   );
 }
 
+/** @public */
 export { Effect, Effects };
