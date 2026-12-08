@@ -163,13 +163,11 @@ export async function openAndroidAppSettings(): Promise<boolean> {
 
 export async function getAndroidSpeechModels(): Promise<AndroidSpeechModelsState> {
   if (!isAndroidNativeRuntime()) return { models: [], activeModelId: "" };
-
   return AndroidRuntimePermissions.getSpeechModels();
 }
 
 export async function pickAndroidSpeechModel(): Promise<{ cancelled: boolean }> {
   if (!isAndroidNativeRuntime()) throw new Error("مدیریت مدل گفتار فقط در اپ اندروید در دسترس است.");
-
   return AndroidRuntimePermissions.pickSpeechModel();
 }
 
@@ -180,6 +178,5 @@ export async function setAndroidActiveSpeechModel(modelId: string | null): Promi
 
 export async function deleteAndroidSpeechModel(modelId: string): Promise<AndroidSpeechModelsState> {
   if (!isAndroidNativeRuntime()) throw new Error("مدیریت مدل گفتار فقط در اپ اندروید در دسترس است.");
-
   return AndroidRuntimePermissions.deleteSpeechModel({ modelId });
 }
