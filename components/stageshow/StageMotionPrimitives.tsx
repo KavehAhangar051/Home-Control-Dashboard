@@ -32,6 +32,7 @@ export function StageCount({
   const formatted = padDigits
     ? String(Math.round(value)).padStart(padDigits, "0")
     : String(Math.round(value));
+
   const chars = formatted.split("");
 
   const totalCols = chars.length;
