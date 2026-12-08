@@ -5,16 +5,22 @@ type WindowWithCapacitor = Window & {
   };
 };
 
+function readCapacitorBridge(): WindowWithCapacitor["Capacitor"] | undefined {
+  if (typeof window === "undefined") return undefined;
+
+  // SAFETY: Capacitor injects this typed bridge into its own Android/iOS WebView.
+  return (window as WindowWithCapacitor).Capacitor;
+}
+
 /**
  * Lightweight, zero-dependency Capacitor native platform detector.
  * Reads the bridge injected synchronously by Capacitor's Android/iOS WebView
  * so web/PWA entry routes never pull `@capacitor/core` into the initial JS graph.
  */
 export function isCapacitorNativePlatform(): boolean {
-  if (typeof window === "undefined") return false;
+  const capacitor = readCapacitorBridge();
 
-  // SAFETY: Capacitor injects this bridge into its WebView; calls are guarded below.
-  const capacitor = Reflect.get(window, "Capacitor") as WindowWithCapacitor["Capacitor"] | undefined;
+  if (typeof window === "undefined") return false;
 
   try {
     const nativeResult = capacitor?.isNativePlatform?.();
@@ -31,10 +37,9 @@ export function isCapacitorNativePlatform(): boolean {
 }
 
 export function getCapacitorPlatform(): string {
-  if (typeof window === "undefined") return "web";
+  const capacitor = readCapacitorBridge();
 
-  // SAFETY: Capacitor injects this bridge into its WebView; optional calls are guarded below.
-  const capacitor = Reflect.get(window, "Capacitor") as WindowWithCapacitor["Capacitor"] | undefined;
+  if (typeof window === "undefined") return "web";
 
   try {
     const platform = capacitor?.getPlatform?.();
