@@ -79,7 +79,7 @@ jobs:
           {
             echo "# GitHub Actions failure context"
             jq -r '
-              "Run URL: (.html_url)\nWorkflow: (.name)\nTitle: (.display_title)\nConclusion: (.conclusion)\nEvent: (.event)\nBranch: (.head_branch)\nCommit: (.head_sha)\nAttempt: (.run_attempt)\nCreated: (.created_at)"
+              "Run URL: \(.html_url)\nWorkflow: \(.name)\nTitle: \(.display_title)\nConclusion: \(.conclusion)\nEvent: \(.event)\nBranch: \(.head_branch)\nCommit: \(.head_sha)\nAttempt: \(.run_attempt)\nCreated: \(.created_at)"
             ' <<< "$run_json"
             echo
             echo "## Failed jobs and steps"
@@ -97,12 +97,12 @@ jobs:
                   or .conclusion == "action_required"
                   or .conclusion == "startup_failure"
                 )
-              | "### (.name) — (.conclusion)\n"
+              | "### \(.name) — \(.conclusion)\n"
                 + (
                     [
                       .steps[]?
                       | select(.conclusion == "failure" or .conclusion == "timed_out")
-                      | "- Step (.number): (.name) — (.conclusion)"
+                      | "- Step \(.number): \(.name) — \(.conclusion)"
                     ]
                     | join("\n")
                   )
