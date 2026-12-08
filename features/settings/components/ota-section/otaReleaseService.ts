@@ -196,16 +196,10 @@ function throwGitHubHttpError(status: number, failureLabel: string): never {
 }
 
 function selectHighestStableReleaseFromBatch(
-  payload: unknown,
+  releases: readonly GitHubRelease[],
   prefix: "dashboard-v" | "native-v",
-  invalidPayloadMessage: string,
 ): GitHubRelease | null {
-  if (!Array.isArray(payload)) {
-    throw new Error(invalidPayloadMessage);
-  }
-
-  const releases = payload
-    .filter(isGitHubRelease)
+  const matching = releases
     .filter((release) => {
       if (!release.tag_name.startsWith(prefix) || release.draft || release.prerelease) {
         return false;
@@ -220,7 +214,7 @@ function selectHighestStableReleaseFromBatch(
         compareSemVer(right.tag_name.slice(prefix.length), left.tag_name.slice(prefix.length)) ?? 0,
     );
 
-  return releases[0] ?? null;
+  return matching[0] ?? null;
 }
 
 /**
@@ -248,6 +242,7 @@ async function resolveHighestStableTrackRelease(
 
     if (Array.isArray(refsPayload)) {
       const refPrefix = `refs/tags/${prefix}`;
+
       const candidateTags = refsPayload
         .filter(isGitTagRefEntry)
         .map((entry) => entry.ref)
@@ -270,6 +265,7 @@ async function resolveHighestStableTrackRelease(
 
         for (let index = 0; index < probeLimit; index += 1) {
           const tag = candidateTags[index];
+
           const tagResponse = await fetch(`${RELEASE_BY_TAG_API}${encodeURIComponent(tag)}`, {
             headers: GITHUB_API_HEADERS,
             cache: "no-store",
@@ -288,7 +284,7 @@ async function resolveHighestStableTrackRelease(
 
           // If a generic test mock returned a batch array regardless of URL, honor it.
           if (Array.isArray(tagPayload)) {
-            return selectHighestStableReleaseFromBatch(tagPayload, prefix, invalidPayloadMessage);
+            return selectHighestStableReleaseFromBatch(tagPayload.filter(isGitHubRelease), prefix);
           }
 
           if (!isGitHubRelease(tagPayload)) {
@@ -321,7 +317,11 @@ async function resolveHighestStableTrackRelease(
 
   const fallbackPayload: unknown = await fallbackResponse.json();
 
-  return selectHighestStableReleaseFromBatch(fallbackPayload, prefix, invalidPayloadMessage);
+  if (!Array.isArray(fallbackPayload)) {
+    throw new Error(invalidPayloadMessage);
+  }
+
+  return selectHighestStableReleaseFromBatch(fallbackPayload.filter(isGitHubRelease), prefix);
 }
 
 export async function fetchLatestOtaRelease(signal?: AbortSignal): Promise<OtaRelease | null> {
