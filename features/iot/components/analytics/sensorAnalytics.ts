@@ -44,8 +44,11 @@ export function parseStoredSensorHistory(serialized: string) {
 }
 
 /** Validates, sorts, expires and bounds already-parsed sensor samples. */
-export function normalizeSensorHistory(input: SensorHistory, now = Date.now()) {
-  if (!isNonArrayObject(input)) return {};
+export function normalizeSensorHistory(
+  input: SensorHistory | null | undefined,
+  now = Date.now(),
+) {
+  if (input == null || Array.isArray(input)) return {};
 
   const normalized: SensorHistory = {};
   const oldestAllowed = now - SENSOR_HISTORY_MAX_AGE_MS;
@@ -63,6 +66,7 @@ export function normalizeSensorHistory(input: SensorHistory, now = Date.now()) {
 
   return normalized;
 }
+
 /** Appends one chronological sample while enforcing retention and storage bounds. */
 export function appendSensorHistory(
   history: SensorHistory,
