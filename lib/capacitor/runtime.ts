@@ -20,8 +20,6 @@ function readCapacitorBridge(): WindowWithCapacitor["Capacitor"] | undefined {
 export function isCapacitorNativePlatform(): boolean {
   const capacitor = readCapacitorBridge();
 
-  if (typeof window === "undefined") return false;
-
   try {
     const nativeResult = capacitor?.isNativePlatform?.();
 
