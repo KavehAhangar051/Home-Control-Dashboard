@@ -296,6 +296,7 @@ export default function MobileDockNav() {
       const currentMobileView = isMobileDockTabId(activeWorkspaceView)
         ? activeWorkspaceView
         : "home";
+
       const result = resolveMobileDockTabAction<MobileDockTabId>({
         clickedTabId: clicked,
         activeWorkspaceView: currentMobileView,

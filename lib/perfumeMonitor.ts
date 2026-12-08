@@ -65,8 +65,11 @@ function roundValue(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-function isNavigationTiming(value: object): value is IPerfumeNavigationTiming {
+function isNavigationTiming(
+  value: IAnalyticsTrackerOptions["data"],
+): value is IPerfumeNavigationTiming {
   return (
+    value instanceof Object &&
     "timeToFirstByte" in value &&
     Number.isFinite(value.timeToFirstByte) &&
     "totalTime" in value &&
@@ -74,15 +77,18 @@ function isNavigationTiming(value: object): value is IPerfumeNavigationTiming {
   );
 }
 
-function isNetworkInformation(value: object): value is IPerfumeNetworkInformation {
+function isNetworkInformation(
+  value: IAnalyticsTrackerOptions["data"],
+): value is IPerfumeNetworkInformation {
   return (
+    value instanceof Object &&
     "effectiveType" in value &&
     ["slow-2g", "2g", "3g", "4g", "unknown"].includes(String(value.effectiveType))
   );
 }
 
-function readStorageEstimate(value: object): PerfumeStorageEstimate {
-  const entries = Object.entries(value);
+function readStorageEstimate(value: IAnalyticsTrackerOptions["data"]): PerfumeStorageEstimate {
+  const entries = value instanceof Object ? Object.entries(value) : [];
   const usageValue = entries.find(([key]) => key === "usage")?.[1];
   const quotaValue = entries.find(([key]) => key === "quota")?.[1];
   const usage = Number(usageValue);
@@ -115,7 +121,7 @@ function handleAnalytics(options: IAnalyticsTrackerOptions): void {
     ? { ...navigatorInformation }
     : snapshot.navigatorInfo;
 
-  if (metricName === "navigationTiming" && data instanceof Object && isNavigationTiming(data)) {
+  if (metricName === "navigationTiming" && isNavigationTiming(data)) {
     snapshot = {
       ...snapshot,
       active: true,
@@ -127,7 +133,7 @@ function handleAnalytics(options: IAnalyticsTrackerOptions): void {
     return;
   }
 
-  if (metricName === "networkInformation" && data instanceof Object && isNetworkInformation(data)) {
+  if (metricName === "networkInformation" && isNetworkInformation(data)) {
     snapshot = {
       ...snapshot,
       active: true,

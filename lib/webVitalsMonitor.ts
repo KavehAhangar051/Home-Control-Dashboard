@@ -55,7 +55,7 @@ function roundMetric(name: WebVitalName, value: number): number {
 }
 
 function formatMs(value: number | undefined): string | null {
-  if (!Number.isFinite(value)) return null;
+  if (value === undefined || !Number.isFinite(value)) return null;
 
   return `${Math.round(value)}ms`;
 }
@@ -145,6 +145,7 @@ function handleCLS(metric: CLSMetricWithAttribution): void {
   const { attribution } = metric;
 
   const largestShiftValue = attribution.largestShiftValue ?? 0;
+
   const detail =
     largestShiftValue > 0
       ? `Max shift ${roundMetric("CLS", largestShiftValue)}`

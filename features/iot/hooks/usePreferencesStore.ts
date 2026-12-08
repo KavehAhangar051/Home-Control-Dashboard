@@ -226,6 +226,7 @@ export const usePreferencesStore = create<PreferencesStoreState>()(
             // SAFETY: This versioned object comes from the app-owned preferences key; merging it preserves older profile fields.
             const storedProfile =
               rawProfile instanceof Object ? (rawProfile as Partial<UserProfile>) : null;
+
             const userProfile = storedProfile
               ? { ...DEFAULT_USER_PROFILE, ...storedProfile }
               : DEFAULT_USER_PROFILE;
