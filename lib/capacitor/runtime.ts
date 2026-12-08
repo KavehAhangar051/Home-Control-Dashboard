@@ -13,7 +13,7 @@ type WindowWithCapacitor = Window & {
 export function isCapacitorNativePlatform(): boolean {
   if (typeof window === "undefined") return false;
 
-  const capacitor = (window as WindowWithCapacitor).Capacitor;
+  // SAFETY: Capacitor injects this bridge into its WebView; calls are guarded below.\n  const capacitor = Reflect.get(window, "Capacitor") as WindowWithCapacitor["Capacitor"] | undefined;
 
   if (typeof capacitor?.isNativePlatform === "function") {
     try {
