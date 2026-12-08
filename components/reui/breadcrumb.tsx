@@ -29,6 +29,7 @@ export function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li
   );
 }
 
+/** @public */
 export function BreadcrumbLink({ className, ...props }: React.ComponentProps<"a">) {
   return (
     <a
