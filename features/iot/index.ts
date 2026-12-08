@@ -32,9 +32,11 @@ export {
 } from "./utils/analogInput";
 export {
   clampPwmResolution,
+  hasExplicitAnalogTargetValue,
   isAnalogOutputSegment,
   percentToAnalogDuty,
 } from "./utils/analogOutput";
+export { normalizeAnalogRangeRuleActions } from "./utils/analogRangeActions";
 export {
   getMacroActionConditions,
   isControllableMacroOutput,
