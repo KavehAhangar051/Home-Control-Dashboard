@@ -44,10 +44,7 @@ export function parseStoredSensorHistory(serialized: string) {
 }
 
 /** Validates, sorts, expires and bounds already-parsed sensor samples. */
-export function normalizeSensorHistory(
-  input: SensorHistory | null | undefined,
-  now = Date.now(),
-) {
+export function normalizeSensorHistory(input: SensorHistory | null | undefined, now = Date.now()) {
   if (input == null || Array.isArray(input)) return {};
 
   const normalized: SensorHistory = {};
@@ -93,7 +90,9 @@ export interface SensorStatistics {
 }
 
 /** Computes min, max, average and latest from finite samples in chronological order. */
-export function getSensorStatistics(points: readonly SensorHistoryPoint[]): SensorStatistics | null {
+export function getSensorStatistics(
+  points: readonly SensorHistoryPoint[],
+): SensorStatistics | null {
   const valid = points.filter((point) => Number.isFinite(point.at) && Number.isFinite(point.value));
 
   if (valid.length === 0) return null;
@@ -107,5 +106,11 @@ export function getSensorStatistics(points: readonly SensorHistoryPoint[]): Sens
     total += point.value;
   }
 
-  return { count: valid.length, min, max, average: total / valid.length, latest: valid[valid.length - 1].value };
+  return {
+    count: valid.length,
+    min,
+    max,
+    average: total / valid.length,
+    latest: valid[valid.length - 1].value,
+  };
 }
