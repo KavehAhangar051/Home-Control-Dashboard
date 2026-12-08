@@ -5,7 +5,7 @@ import { m, useInView } from "motion/react";
 import * as React from "react";
 import { useDashboardReducedMotion } from "@/components/motion/use-dashboard-reduced-motion";
 import { DURATION, EASE_OUT } from "@/lib/ease";
-import { isJsonNumber } from "@/lib/json";
+import { isJsonNumber, isJsonObject } from "@/lib/json";
 import { cn } from "@/lib/utils";
 
 type InViewMargin = NonNullable<Parameters<typeof useInView>[1]>["margin"];
@@ -39,10 +39,24 @@ const DEFAULT_BLUR_EXIT = {
   transition: { duration: 0.18, ease: EASE_OUT },
 } as const;
 
-function resolveBlurExit(transition: Transition | undefined) {
-  const duration = transition == null ? undefined : Reflect.get(Object(transition), "duration");
+interface TransitionTiming {
+  duration?: number;
+  delay?: number;
+}
 
-  if (isJsonNumber(duration)) {
+function parseTransitionTiming(value: Transition | undefined): TransitionTiming {
+  if (!isJsonObject(value)) return {};
+
+  return {
+    duration: isJsonNumber(value.duration) ? value.duration : undefined,
+    delay: isJsonNumber(value.delay) ? value.delay : undefined,
+  };
+}
+
+function resolveBlurExit(transition: Transition | undefined) {
+  const { duration } = parseTransitionTiming(transition);
+
+  if (duration !== undefined) {
     const scaled = Number((duration * DURATION.exitRatio).toFixed(3));
 
     return {
@@ -56,9 +70,7 @@ function resolveBlurExit(transition: Transition | undefined) {
 }
 
 function getNumericTransitionDelay(value: Transition): number {
-  const delay = Reflect.get(Object(value), "delay");
-
-  return isJsonNumber(delay) ? delay : 0;
+  return parseTransitionTiming(value).delay ?? 0;
 }
 
 function buildBlurTransition(transition: Transition | undefined, delayMs: number): Transition {
