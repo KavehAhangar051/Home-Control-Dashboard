@@ -137,7 +137,7 @@ function grainGrid(d: number, thumbRadius: number) {
   const r = d / 2;
   const cr = Math.min(thumbRadius, r);
 
-  for (; ;) {
+  for (;;) {
     const cols = Math.max(4, Math.min(7, Math.round(d / pitch)));
     const p = d / cols;
     const innerCr = Math.max(0, cr - p * 0.25);
@@ -392,7 +392,9 @@ export function createToggle(host: HTMLElement, initial: ToggleProps = {}): Togg
     host.style.transitionTimingFunction = "ease-out";
     ditherTrack.canvas.style.visibility = usesDitherTrack ? "visible" : "hidden";
     ditherTrack.canvas.style.transform =
-      usesDitherTrack && typeof window !== "undefined" && window.getComputedStyle(host).direction === "rtl"
+      usesDitherTrack &&
+      typeof window !== "undefined" &&
+      window.getComputedStyle(host).direction === "rtl"
         ? "scaleX(-1)"
         : "";
   };
@@ -507,7 +509,8 @@ export function createToggle(host: HTMLElement, initial: ToggleProps = {}): Togg
     animating = true;
 
     const dashboardMotionDisabled = dashboardMotionReduced();
-    const motionDisabled = dashboardMotionDisabled || Boolean(p().reducedMotion) || systemMotionReduced();
+    const motionDisabled =
+      dashboardMotionDisabled || Boolean(p().reducedMotion) || systemMotionReduced();
     const reduced = motionDisabled;
     const effect = p().effect ?? "combined";
     const usesGrains = effect === "combined" || effect === "grain";
@@ -759,7 +762,7 @@ export function createToggle(host: HTMLElement, initial: ToggleProps = {}): Togg
 
     try {
       host.setPointerCapture(e.pointerId);
-    } catch { }
+    } catch {}
   };
 
   const onEnd = (e: PointerEvent) => {

@@ -81,10 +81,7 @@ export default function AnimationsToggle({
         </div>
       )}
       <div className="space-y-1.5 px-1 sm:px-2">
-        <label
-          htmlFor={effectSelectId}
-          className="block text-xs font-medium text-text-secondary"
-        >
+        <label htmlFor={effectSelectId} className="block text-xs font-medium text-text-secondary">
           جلوهٔ کلید انیمیشن‌ها
         </label>
         <Select
