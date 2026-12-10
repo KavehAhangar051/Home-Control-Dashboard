@@ -56,7 +56,6 @@ export interface ActiveOptionStore {
   getActiveId: () => string | undefined;
   getSnapshot: (value: string) => ActiveOptionSnapshot;
   setActive: (value: string | undefined, glide: boolean) => void;
-  setGlide: (glide: boolean) => void;
   subscribe: (value: string, listener: () => void) => () => void;
 }
 
@@ -85,7 +84,6 @@ export function createActiveOptionStore(): ActiveOptionStore {
     getActiveId: () => activeId,
     getSnapshot: (value) => (activeId !== value ? "inactive" : glide ? "glide" : "instant"),
     setActive,
-    setGlide: (nextGlide) => setActive(activeId, nextGlide),
     subscribe: (value, listener) => {
       const optionListeners = listeners.get(value) ?? new Set<() => void>();
       optionListeners.add(listener);
@@ -102,7 +100,6 @@ const EMPTY_ACTIVE_OPTION_STORE: ActiveOptionStore = {
   getActiveId: () => undefined,
   getSnapshot: () => "inactive",
   setActive: () => {},
-  setGlide: () => {},
   subscribe: () => () => {},
 };
 

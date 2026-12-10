@@ -300,9 +300,6 @@ export function MorphSelectContent({
                     animate="show"
                     variants={context.reduceMotion || context.instant ? undefined : listVariants}
                     onKeyDown={onKeyDown}
-                    onPointerMove={(event) => {
-                      if (event.pointerType !== "touch") activeOptionStore.setGlide(true);
-                    }}
                     className={cn(
                       "pointer-events-auto custom-scrollbar max-h-[min(18rem,calc(100dvh-8rem))] overflow-y-auto p-2",
                       listClassName,
