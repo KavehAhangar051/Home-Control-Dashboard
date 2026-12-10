@@ -17,7 +17,10 @@ import {
 import type { TrellisLayoutPreset } from "@/features/iot/components/trellis/trellisLayout";
 import { cancelIdleStorageWrite, scheduleIdleStorageWrite } from "@/lib/asyncScheduler";
 import { type DashboardFontId, DEFAULT_DASHBOARD_FONT } from "@/lib/fonts";
-import { isNotificationDisplayMode, type NotificationDisplayMode } from "@/lib/notifications/policy";
+import {
+  isNotificationDisplayMode,
+  type NotificationDisplayMode,
+} from "@/lib/notifications/policy";
 import {
   DEFAULT_SLIDER_STYLE,
   resolveSliderStyle,
