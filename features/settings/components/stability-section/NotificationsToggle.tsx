@@ -89,11 +89,8 @@ export default function NotificationsToggle({ animationsEnabled }: Notifications
         />
       </Toggle>
 
-      <div
-        role="group"
-        aria-label="سطح نمایش اعلان‌ها"
-        className="grid grid-cols-3 gap-1 rounded-lg bg-card-bg-solid p-1"
-      >
+      <fieldset className="grid grid-cols-3 gap-1 rounded-lg bg-card-bg-solid p-1">
+        <legend className="sr-only">سطح نمایش اعلان‌ها</legend>
         {MODE_CHOICES.map((choice) => {
           const isActive = notificationsMode === choice.id;
 
@@ -114,7 +111,7 @@ export default function NotificationsToggle({ animationsEnabled }: Notifications
             </button>
           );
         })}
-      </div>
+      </fieldset>
     </div>
   );
 }
