@@ -9,7 +9,7 @@ export const DAILY_ICON_PRESETS = [
 
 export type DailyIconPresetId = (typeof DAILY_ICON_PRESETS)[number]["id"];
 
-export function getDailyIconPreset(id: string) {
+function getDailyIconPreset(id: string) {
   return DAILY_ICON_PRESETS.find((preset) => preset.id === id);
 }
 
