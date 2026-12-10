@@ -1,5 +1,9 @@
 <!-- Canonical product history: Dashboard and Native release notes belong here. VERSIONING.md defines policy and automation, not a second changelog. Documentation/CI-only maintenance does not create a product version entry. -->
 
+## Dashboard 1.38.4 — Choose the Animations switch effect
+
+- Adds three persisted effects for the square switch in “Animations UI”: the thumb breaks into moving grains, the background fills in steps, or the switch uses its standard motion. Only that switch changes; other Dissolve toggles keep their existing appearance. The dashboard motion-off setting still snaps the switch immediately. Dashboard-only PATCH; Native remains 1.10.1.
+
 ## Dashboard 1.38.3 — Restore ordinary button motion
 
 - Removes the tab-only animation selector added in 1.37.5 after clarifying the request concerns standard dashboard buttons. The existing tab behavior remains unchanged; the earlier selector is removed. Dashboard-only PATCH; Native remains 1.10.1.
