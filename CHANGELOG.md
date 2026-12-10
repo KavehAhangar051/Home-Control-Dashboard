@@ -1,5 +1,9 @@
 <!-- Canonical product history: Dashboard and Native release notes belong here. VERSIONING.md defines policy and automation, not a second changelog. Documentation/CI-only maintenance does not create a product version entry. -->
 
+## Dashboard 1.38.10 — Add safe natural voice control for groups
+
+- Adds natural Persian on/off matching for named groups in push-to-talk and Android always-on voice control. Group names enter Vosk's contextual grammar, but the resolver only dispatches a group when every member is a unique, writable output the current user is authorized to control; mixed, inaccessible, invalid, or ambiguous groups fail closed. No new operation beyond on/off is introduced. Dashboard-only PATCH; Native remains 1.10.2.
+
 ## Dashboard 1.38.9 — Normalize condition search once per filter pass
 
 - Normalizes the Persian search query once when it changes instead of repeating the same Unicode normalization for every input segment. Segment filtering and results are unchanged. Dashboard-only PATCH; Native remains 1.10.2.
