@@ -268,7 +268,7 @@ export function MorphSelectContent({
                     onClick={(event) => context.close(event.detail === 0)}
                     className={cn(
                       ROW,
-                      "h-10 text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent3/40",
+                      "pointer-events-auto h-10 text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent3/40",
                     )}
                   >
                     <span
@@ -302,7 +302,7 @@ export function MorphSelectContent({
                       if (event.pointerType !== "touch") setGlide(true);
                     }}
                     className={cn(
-                      "custom-scrollbar max-h-[min(18rem,calc(100dvh-8rem))] overflow-y-auto p-2",
+                      "pointer-events-auto custom-scrollbar max-h-[min(18rem,calc(100dvh-8rem))] overflow-y-auto p-2",
                       listClassName,
                     )}
                   >
