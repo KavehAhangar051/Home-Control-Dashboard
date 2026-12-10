@@ -71,25 +71,20 @@ export interface ExpandableTabsProps {
   classNames?: ExpandableTabsClassNames;
 }
 
-const PANEL_ENTER_SPRING = { type: "spring", stiffness: 520, damping: 36, mass: 0.7 } as const;
+const PANEL_ENTER_SPRING = { type: "spring", duration: 0.42, bounce: 0 } as const;
 
 const PANEL_VARIANTS: Variants = {
   enter: {
-    opacity: 0,
-    y: 10,
-    scale: 0.96,
+    y: 18,
   },
   center: {
-    opacity: 1,
     y: 0,
-    scale: 1,
     transition: PANEL_ENTER_SPRING,
   },
   exit: {
     opacity: 0,
-    y: 6,
-    scale: 0.97,
-    transition: { duration: 0.13, ease: EASE_OUT },
+    y: 8,
+    transition: { duration: 0.15, ease: EASE_OUT },
   },
 };
 
@@ -101,8 +96,8 @@ const REDUCED_PANEL_VARIANTS: Variants = {
 
 /**
  * Floating Dock + Expandable Tabs navigation surface.
- * Keeps the bottom bar geometry stable while animating the floating panel strictly
- * via GPU compositor `transform` + `opacity` for consistent 60 FPS touch interaction.
+ * Keeps the bottom bar geometry stable while the floating panel rises from the dock
+ * as one surface, animating only compositor-friendly transform and opacity properties.
  */
 export function ExpandableTabs({
   items,
@@ -227,6 +222,7 @@ export function ExpandableTabs({
               backfaceVisibility: "hidden",
               contain: "layout style",
               width: barWidth ?? undefined,
+              minWidth: barWidth ?? undefined,
             }}
             className={cn(
               "box-border max-w-[calc(100vw-1.5rem)] rounded-[22px] border border-border-color bg-card-bg-solid px-2.5 pt-2 pb-2.5 shadow-2xl touch-pan-x md:bg-card-bg-solid/95 md:backdrop-blur-xl",
@@ -234,10 +230,7 @@ export function ExpandableTabs({
             )}
           >
             <div className="mb-1.5 flex items-center justify-between gap-2 px-1">
-              <h2
-                id={`${panelId}-panel-heading`}
-                className="min-w-0 text-base font-semibold leading-5 text-text-primary"
-              >
+              <h2 id={`${panelId}-panel-heading`} className="heading-panel min-w-0">
                 {active.label}
               </h2>
               <div

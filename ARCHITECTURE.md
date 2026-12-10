@@ -1085,6 +1085,7 @@ The existing Node suite is executed as a non-blocking diagnostic because several
 ## Dashboard motion preference (2 December 2026)
 
 - The persisted `animationsEnabled` preference is the single source of truth for all dashboard motion. Enabling it activates CSS, Motion, WAAPI and Dissolve UI motion regardless of the OS `prefers-reduced-motion` media query; toast entry feedback uses a short CSS animation when enabled; disabling it applies `data-dashboard-motion="reduced"`, suppresses CSS animations/transitions, and causes shared Motion/Dissolve primitives to render without motion.
+- The Stability setting stores `animationToggleEffect` as a browser-local preference for the **Animations UI** switch only: `grain` separates the thumb grains while the track changes smoothly, `block-fill` uses the ordered-dither track with a conventional sliding thumb and mirrors its fill direction for RTL/LTR, and `standard` uses a conventional thumb slide and smooth track-color change. Other Dissolve switches retain their existing combined effect. With dashboard motion disabled, the core snaps state immediately and releases grain canvases.
 - `RuntimeDiagnosticsBootstrap` reads `home-control-preferences-v1.state.animationsEnabled` before hydration to prevent a first-paint mismatch. `MotionProvider` synchronizes `data-dashboard-motion` from the live Zustand preference after hydration and on changes.
 - `AutoHeight` synchronizes the authoritative preference in a layout effect. If the user disables animations during an active height transition, it cancels pending animation-frame and settle-timer work, clears transition-only inline styles, and returns to natural content height in the same commit; subsequent ResizeObserver updates remain immediate until motion is re-enabled.
 - The frequently mounted ActionSwap, Dock and ExpandableTabs primitives do not pin compositor layers with persistent `will-change` hints. Motion/WAAPI may promote the specific animated element when an actual transition starts; the expandable shell no longer hints `width`/`height`, which cannot be accelerated by compositor promotion.
@@ -1391,6 +1392,11 @@ Touch scrolling inside overflowing Canvas group bodies now coalesces pointer Y u
 - The panel content wrapper participates in nested Motion layout projection, counter-scaling its contents while the expanding shell and panel viewport animate. The original panel content, drag dismissal, RTL layout, reduced-motion behavior, and visual surface are preserved.
 - These are Dashboard-only presentation/runtime scheduling changes. No hardware state, MQTT/WebSocket payload, persistence, automation, or ESP32 behavior changes. FPS improvement remains unverified until a matched mobile browser/WebView trace is captured.
 
+
+## Mobile Dock panel and bar width parity (10 December 2026)
+
+- The floating contextual panel opened from the Modules and Automations Dock items must keep at least the measured border-box width of the bottom Dock bar. This prevents panel content sizing from making the panel appear narrower or visually off-center relative to the navigation bar on mobile.
+- The width is presentation-only; panel selection, navigation, automation state, persistence, hardware commands, and backend contracts are unchanged.
 
 ## Permission status probe scheduling (6 December 2026)
 

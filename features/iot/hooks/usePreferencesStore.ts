@@ -67,6 +67,7 @@ export interface SegmentPersonalization {
 }
 
 export type GroupBackgroundPattern = "dots" | "grid" | "diagonal" | "stripes" | "crosshatch";
+export type AnimationToggleEffect = "grain" | "block-fill" | "standard";
 
 export interface GroupPersonalization {
   backgroundColor?: string;
@@ -97,6 +98,8 @@ export interface PreferencesStoreState {
   darkBlackness: number;
   lightWhiteness: number;
   animationsEnabled: boolean;
+  animationToggleEffect: AnimationToggleEffect;
+  setAnimationToggleEffect: (effect: AnimationToggleEffect) => void;
   /** Browser-local visibility preference for per-segment settings menus. */
   showSegmentSettingsMenus: boolean;
   setShowSegmentSettingsMenus: (enabled: boolean) => void;
@@ -210,7 +213,10 @@ const idlePreferenceStorage = {
  */
 function createLocalProfileId(): string {
   const randomId = globalThis.crypto?.randomUUID?.();
-  return "profile-" + (randomId ?? Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10));
+  return (
+    "profile-" +
+    (randomId ?? Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10))
+  );
 }
 
 export const usePreferencesStore = create<PreferencesStoreState>()(
@@ -246,6 +252,8 @@ export const usePreferencesStore = create<PreferencesStoreState>()(
           darkBlackness: 70,
           lightWhiteness: 70,
           animationsEnabled: true,
+          animationToggleEffect: "grain",
+          setAnimationToggleEffect: (animationToggleEffect) => set({ animationToggleEffect }),
           showSegmentSettingsMenus: true,
           setShowSegmentSettingsMenus: (showSegmentSettingsMenus) =>
             set({ showSegmentSettingsMenus }),
@@ -330,7 +338,8 @@ export const usePreferencesStore = create<PreferencesStoreState>()(
             set((state) => ({
               userProfile: {
                 ...profile,
-                profileId: profile.profileId || state.userProfile.profileId || createLocalProfileId(),
+                profileId:
+                  profile.profileId || state.userProfile.profileId || createLocalProfileId(),
               },
             })),
           ensureUserProfileId: () => {
@@ -486,7 +495,8 @@ export const usePreferencesStore = create<PreferencesStoreState>()(
               userProfile,
               dailyIconAssignmentsByProfile: persisted.dailyIconAssignmentsByProfile ?? {},
               dailyIconsEnabledByProfile: persisted.dailyIconsEnabledByProfile ?? {},
-              animatedHomeWidgetEnabledByProfile: persisted.animatedHomeWidgetEnabledByProfile ?? {},
+              animatedHomeWidgetEnabledByProfile:
+                persisted.animatedHomeWidgetEnabledByProfile ?? {},
               alwaysOnVoiceEnabled: persisted.alwaysOnVoiceEnabled ?? false,
               voskGrammarBiasEnabled: persisted.voskGrammarBiasEnabled ?? true,
               alwaysOnWakeWordEnabled: persisted.alwaysOnWakeWordEnabled ?? false,
@@ -516,6 +526,7 @@ export const usePreferencesStore = create<PreferencesStoreState>()(
             darkBlackness: state.darkBlackness,
             lightWhiteness: state.lightWhiteness,
             animationsEnabled: state.animationsEnabled,
+            animationToggleEffect: state.animationToggleEffect,
             showSegmentSettingsMenus: state.showSegmentSettingsMenus,
             segmentPersonalizations: state.segmentPersonalizations,
             groupPersonalizations: state.groupPersonalizations,

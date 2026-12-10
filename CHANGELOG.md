@@ -1,5 +1,33 @@
 <!-- Canonical product history: Dashboard and Native release notes belong here. VERSIONING.md defines policy and automation, not a second changelog. Documentation/CI-only maintenance does not create a product version entry. -->
 
+## Dashboard 1.38.5 — Choose the Animations switch effect
+
+- Adds three persisted effects for the square switch in “Animations UI”: the thumb breaks into moving grains, the background fills in steps (mirrored for RTL/LTR), or the switch uses its standard motion. Only that switch changes; other Dissolve toggles keep their existing appearance. Dashboard and system reduced-motion settings snap the switch immediately. Dashboard-only PATCH; Native remains 1.10.1.
+
+## Dashboard 1.38.4 — Measure and guard the APK payload
+
+- Adds `scripts/analyze-apk-size.mjs`, which reads an APK's zip central directory and attributes every stored byte to a payload (`assets/public` web export, each ABI's native libraries, `classes.dex`, `res`) plus a per-ABI table and named `libvosk.so`/`libjnidispatch.so` sizes. It accepts `--max-assets-pct` and `--max-apk-mb` as a release budget. On the arm64 native build the web payload is 7.65 MB raw (216 chunks, 2.2 MB gzip) and `libvosk.so` is roughly 46% of the file.
+- Adds `scripts/verify-native-web-assets.mjs` to both builds in `ota-release.yml`. A `bun run build` without `CAPACITOR_BUILD=true` leaves 442 `.br`/`.gz` sidecars in `out/`; Capacitor copies every one into `assets/public`, and Android stores assets uncompressed, so the web payload's share of the APK roughly doubles (measured 252 files / 7.65 MB clean vs 694 files / 12.02 MB with sidecars, +4.37 MB of duplication). The pre-flight now fails with a file-annotated error instead of shipping that, and also rejects source maps. Covers `tests/apk-size-budget.test.mjs` (10 cases, including real zip central-directory parsing).
+- `docs/APK-SIZE-BUDGET.md` records how to measure, what the numbers are, and the ranked remaining levers (drop the dead `/download` HTML entry from the native export, replace ECharts for the single sensor line chart, Vosk delivery strategy) with their limits. Build-tooling and CI only: no app code, assets or runtime behaviour changed; Dashboard 1.38.x, Native remains 1.10.1.
+
+## Dashboard 1.38.3 — Restore ordinary button motion
+
+- Removes the tab-only animation selector added in 1.37.5 after clarifying the request concerns standard dashboard buttons. The existing tab behavior remains unchanged; the earlier selector is removed. Dashboard-only PATCH; Native remains 1.10.1.
+
+## Dashboard 1.38.2 — Heading hierarchy and one type ladder
+
+- Gives every heading in the dashboard a single, documented role: `<h1>` `heading-page`, hero `heading-hero` on `<h2>`, panel `heading-panel` on `<h2>`, item `heading-item` on `<h3>`/`<h4>`, group `heading-group` on `<h3>`/`<h4>`, subgroup `heading-subgroup` on the deepest `<h4>`–`<h6>`. Six utilities in `app/globals.css` now own size, weight, line height and colour, and 74 screens and components stop sizing headings with ad-hoc `text-*` classes.
+- Fixes the structural gaps behind the inconsistent prominence: `CardTitle` can render as `<h2>`, `<h3>` or `<h4>`, canvas/trellis/spatial/palette headers move from `<h3>`-only to `<h2>` with the compact `heading-group` tier, settings panels (MQTT, Wi-Fi, OTA, stability, macros, conditions) sit at `panel`, their sub-cards at `item` and `group`, and the condition editor's `<h4>`/`<h5>` chain is replaced by a strictly descending `<h3>`–`<h6>` outline.
+- Adds `tests/heading-hierarchy.test.mjs` to CI: it walks every `.tsx` under `app/`, `components/` and `features/`, rejects skipped levels, a second `<h1>` that is not in a separate render branch, and any heading that sets its own size instead of a role. `DESIGN.md` § Typography documents the ladder and the level-to-role mapping.
+- Presentation only: component props, data contracts, ESP32 behavior and persisted settings are unchanged. Dashboard MINOR release series (1.38.0); this patch carries it as 1.38.1; Native remains 1.10.1.
+## Dashboard 1.37.5 — Choose a tab selection effect
+
+- Adds persisted dashboard choices for the shared tab controls: a gliding indicator, a stepped background fill, or a static selected state. Only one effect runs at once; disabling dashboard animations forces the static state. Dashboard-only PATCH; Native remains 1.10.1.
+
+## Dashboard 1.37.4 — Keep mobile dock panels aligned
+
+- Prevents the Modules and Automations popover panels from becoming narrower than the mobile dock bar by enforcing the measured bar width as their minimum width. Navigation and automation behavior are unchanged. Dashboard-only PATCH release; Native remains 1.10.1.
+
 ## Dashboard 1.37.3 — Smooth Morph Select interactions
 
 - Reduces Morph Select work on open and hover by avoiding duplicate option registrations and limiting active-row updates to affected items. Keeps the shared-surface morph and option reveal, with a bounded stagger and a quicker single-layer active highlight. Dashboard-only PATCH release; Native remains 1.10.1.
