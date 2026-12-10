@@ -18,8 +18,7 @@ export function getDailyIconPresetUrl(id: string): string | null {
   if (!preset) return null;
 
   const basePath =
-    typeof window !== "undefined" &&
-    window.location.pathname.startsWith("/Home-Control-Dashboard")
+    typeof window !== "undefined" && window.location.pathname.startsWith("/Home-Control-Dashboard")
       ? "/Home-Control-Dashboard"
       : "";
 
