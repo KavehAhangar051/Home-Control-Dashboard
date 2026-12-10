@@ -36,6 +36,7 @@ import {
   persistStoreConfigToCloudflare,
   publishDeleteAuxNodeCommand,
   publishDeleteSegmentCommand,
+  REFRESH_CLOUDFLARE_CONFIG_EVENT,
   useBridgeAuthUser,
   useIoTStore,
 } from "@/features/iot";
@@ -88,6 +89,13 @@ const SegmentList = createRetryableLazy(() => import("@/features/iot/public/Segm
 
 const CompositeDevicesWorkspace = createRetryableLazy(
   () => import("@/features/iot/public/CompositeDevicesWorkspace"),
+  {
+    loading: <ListPanelSkeleton />,
+  },
+);
+
+const HwModulesWorkspace = createRetryableLazy(
+  () => import("@/features/iot/public/HwModulesWorkspace"),
   {
     loading: <ListPanelSkeleton />,
   },
@@ -390,6 +398,10 @@ const ModulesWorkspace = React.memo(function ModulesWorkspace() {
   const shouldRenderAddForm =
     canEditHardware && (effectiveModulesTab === "add" || visitedModulesTabs.has("add"));
 
+  const shouldRenderHwModules =
+    canEditHardware &&
+    (effectiveModulesTab === "hw-modules" || visitedModulesTabs.has("hw-modules"));
+
   const shouldRenderCompositeDevices =
     canEditHardware && (effectiveModulesTab === "devices" || visitedModulesTabs.has("devices"));
 
@@ -411,6 +423,7 @@ const ModulesWorkspace = React.memo(function ModulesWorkspace() {
           segments: [],
           compositeDevices: [],
           auxNodes: [],
+          hwModules: [],
           automations: [],
           macros: [],
           voiceCommands: [],
@@ -443,6 +456,7 @@ const ModulesWorkspace = React.memo(function ModulesWorkspace() {
       current.setSegments([]);
       current.setCompositeDevices([]);
       current.setAuxNodes([]);
+      current.setHwModules([]);
       current.setAutomations([]);
       current.setMacros([]);
       current.setVoiceCommands([]);
@@ -574,6 +588,14 @@ const ModulesWorkspace = React.memo(function ModulesWorkspace() {
         )}
       </Activity>
 
+      <Activity mode={effectiveModulesTab === "hw-modules" ? "visible" : "hidden"}>
+        {shouldRenderHwModules && (
+          <div className="min-w-0">
+            <HwModulesWorkspace />
+          </div>
+        )}
+      </Activity>
+
       <Activity mode={effectiveModulesTab === "devices" ? "visible" : "hidden"}>
         {shouldRenderCompositeDevices && (
           <div className="min-w-0">
@@ -612,6 +634,16 @@ const ModulesWorkspace = React.memo(function ModulesWorkspace() {
 const AutomationsWorkspace = React.memo(function AutomationsWorkspace() {
   const activeAutomationsTab = useIoTStore((state) => state.activeAutomationsTab);
   const setActiveAutomationsTab = useIoTStore((state) => state.setActiveAutomationsTab);
+
+  useEffect(() => {
+    if (activeAutomationsTab !== "manage") return;
+
+    window.dispatchEvent(
+      new CustomEvent(REFRESH_CLOUDFLARE_CONFIG_EVENT, {
+        detail: { silent: true },
+      }),
+    );
+  }, [activeAutomationsTab]);
 
   const { visitedTabs: visitedAutomationTabs, markVisited: markAutomationTabVisited } =
     useVisitedTabs<AutomationsTabId>(activeAutomationsTab);

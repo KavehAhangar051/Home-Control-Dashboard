@@ -9,9 +9,11 @@ import Accent4CycleToggle from "./Accent4CycleToggle";
 import AndroidDeviceInfoCard from "./AndroidDeviceInfoCard";
 import AnimationsToggle from "./AnimationsToggle";
 import BackupRestoreSection from "./BackupRestoreSection";
+import SharedPersonalizationsPanel from "./SharedPersonalizationsPanel";
 import CloudflareIntegration from "./CloudflareIntegration";
 import HapticsToggle from "./HapticsToggle";
 import LowDataToggle from "./LowDataToggle";
+import NotificationsToggle from "./NotificationsToggle";
 import PermissionsStatusCard from "./PermissionsStatusCard";
 import PwaInstallCard from "./PwaInstallCard";
 import type { StabilitySectionProps } from "./types";
@@ -43,6 +45,7 @@ function StabilitySectionContent({
           isDark={isDark}
         />
         <HapticsToggle animationsEnabled={animationsEnabled} />
+        <NotificationsToggle animationsEnabled={animationsEnabled} />
         <WakeLockToggle animationsEnabled={animationsEnabled} />
       </section>
 
@@ -63,6 +66,7 @@ function StabilitySectionContent({
           <BackupRestoreSection />
           <CloudflareIntegration isDark={isDark} />
         </div>
+        <SharedPersonalizationsPanel />
       </section>
     </div>
   );

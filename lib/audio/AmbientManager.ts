@@ -3,14 +3,13 @@ import { debugLog } from "@/lib/debug";
 import { FEATURE_FLAGS } from "@/lib/featureFlags";
 import { createTimeoutSignal } from "@/lib/resilience";
 import { audioContextManager } from "./context";
-import { fetchArchivePlaylist, fetchTrackUrl } from "./playlist";
-import type { ArchiveTrackItem, Track } from "./types";
+import { getFallbackAudioUrl, getInstrumentalPlaylist, resolvePlaylistTrack } from "./playlist";
+import type { PlaylistTrackItem, Track } from "./types";
 
 const AUDIO_CACHE_NAME = "home-control-audio-v1";
 const AUDIO_DOWNLOAD_TIMEOUT_MS = 15_000;
 
-const ONLINE_SOURCE = "api";
-const MAX_ONLINE_RESOLVE_ATTEMPTS = 5;
+const PLAYLIST_SOURCE = "online-playlist";
 
 export interface AmbientAudioLike {
   preload: string;
@@ -20,6 +19,7 @@ export interface AmbientAudioLike {
   currentTime: number;
   play: () => Promise<void>;
   pause: () => void;
+  addEventListener?: (eventName: string, listener: () => void) => void;
 }
 
 export interface AmbientMusicErrorDetail {
@@ -32,8 +32,7 @@ export interface AmbientManagerDeps {
   randomFn?: () => number;
   readCachedTrack?: (expectedSource: string) => Track | null;
   writeCachedTrack?: (source: string, track: Track) => void;
-  fetchPlaylistFn?: () => Promise<ArchiveTrackItem[]>;
-  fetchTrackUrlFn?: (identifier: string) => Promise<string | null>;
+  getPlaylistFn?: () => readonly PlaylistTrackItem[];
   createAudioFn?: () => AmbientAudioLike;
   dispatchEventFn?: (
     eventName: "ambientMusicStarted" | "ambientMusicError",
@@ -71,14 +70,49 @@ function persistSelectedTrack(source: string, track: Track): void {
   });
 }
 
+function findMatchingPlaylistIndex(
+  playlist: readonly PlaylistTrackItem[],
+  cachedUrl: string,
+): number {
+  for (let i = 0; i < playlist.length; i++) {
+    const item = playlist[i];
+
+    if (cachedUrl === item.path || cachedUrl.endsWith(`/${item.id}.mp3`)) {
+      return i;
+    }
+  }
+
+  return -1;
+}
+
+async function fetchAudioResponse(fetchFn: typeof fetch, url: string): Promise<Response> {
+  const timeout = createTimeoutSignal(AUDIO_DOWNLOAD_TIMEOUT_MS);
+
+  try {
+    const response = await fetchFn(url, { signal: timeout.signal });
+
+    if (!response.ok) {
+      throw new Error(`Audio request failed: ${response.status} ${response.statusText}`);
+    }
+
+    return response;
+  } finally {
+    timeout.cleanup();
+  }
+}
+
 export class AmbientManager {
   public ambientAudio: AmbientAudioLike | null = null;
   public isAmbientPlaying = false;
   public currentTrack: Track | null = null;
   private onTrackUpdateCallback: ((track: Track) => void) | null = null;
-  public playlist: ArchiveTrackItem[] = [];
+  public playlist: readonly PlaylistTrackItem[] = [];
   public currentTrackIndex = -1;
   private activeObjectUrl: string | null = null;
+  private readonly handleAudioEnded = () => {
+    if (!this.isAmbientPlaying) return;
+    void this.loadAmbientTrack("next");
+  };
   private readonly deps: Required<Omit<AmbientManagerDeps, "resolvePlayableUrlFn">> & {
     resolvePlayableUrlFn?: (url: string) => Promise<string>;
   };
@@ -89,8 +123,7 @@ export class AmbientManager {
       randomFn: deps.randomFn ?? (() => Math.random()),
       readCachedTrack: deps.readCachedTrack ?? tryRestoreCachedTrack,
       writeCachedTrack: deps.writeCachedTrack ?? persistSelectedTrack,
-      fetchPlaylistFn: deps.fetchPlaylistFn ?? fetchArchivePlaylist,
-      fetchTrackUrlFn: deps.fetchTrackUrlFn ?? fetchTrackUrl,
+      getPlaylistFn: deps.getPlaylistFn ?? getInstrumentalPlaylist,
       createAudioFn: deps.createAudioFn ?? (() => new Audio()),
       dispatchEventFn:
         deps.dispatchEventFn ??
@@ -115,25 +148,28 @@ export class AmbientManager {
     if (this.currentTrack) cb(this.currentTrack);
   }
 
-  public async fetchPlaylistIfNeeded() {
+  private loadPlaylistIfNeeded(): boolean {
     if (this.playlist.length > 0) return true;
 
-    const docs = await this.deps.fetchPlaylistFn();
+    const tracks = this.deps.getPlaylistFn();
 
-    if (docs.length === 0) {
-      debugLog.warn("Audio", "Online playlist request returned no tracks.");
+    if (tracks.length === 0) {
+      debugLog.warn("Audio", "Online playlist returned no tracks.");
 
       return false;
     }
 
-    this.playlist = docs;
-    this.currentTrackIndex = Math.floor(this.deps.randomFn() * this.playlist.length);
+    this.playlist = tracks;
 
     return true;
   }
 
   private advancePlaylistIndex(direction?: "next" | "prev"): void {
     if (this.playlist.length === 0) return;
+
+    if (this.currentTrackIndex < 0 || this.currentTrackIndex >= this.playlist.length) {
+      this.currentTrackIndex = Math.floor(this.deps.randomFn() * this.playlist.length);
+    }
 
     if (direction === "next") {
       this.currentTrackIndex = (this.currentTrackIndex + 1) % this.playlist.length;
@@ -143,85 +179,66 @@ export class AmbientManager {
     }
   }
 
-  private async resolveOnlineTrackFromPlaylist(): Promise<Track | null> {
-    const maxAttempts = Math.min(MAX_ONLINE_RESOLVE_ATTEMPTS, this.playlist.length);
-
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
-      try {
-        const track = this.playlist[this.currentTrackIndex];
-        const url = await this.deps.fetchTrackUrlFn(track.identifier);
-
-        if (url) {
-          return {
-            title: track.title || "Unknown track",
-            creator: track.creator || "Unknown artist",
-            url,
-            isLocal: false,
-          };
-        }
-      } catch (error) {
-        debugLog.warn("Audio", "Could not resolve an online track.", {
-          attempt: attempt + 1,
-          error,
-        });
-      }
-
-      this.currentTrackIndex = (this.currentTrackIndex + 1) % this.playlist.length;
-    }
-
-    return null;
-  }
-
   public async loadAmbientTrack(direction?: "next" | "prev") {
     if (!this.deps.isBrowserEnvironment()) return;
 
-    if (!direction) {
-      const restored = this.deps.readCachedTrack(ONLINE_SOURCE);
-
-      if (restored) {
-        this.currentTrack = restored;
-
-        if (this.isAmbientPlaying) await this.playCurrentTrack();
-        this.onTrackUpdateCallback?.(this.currentTrack);
-
-        return;
-      }
-    }
-
-    const hasPlaylist = await this.fetchPlaylistIfNeeded();
+    const hasPlaylist = this.loadPlaylistIfNeeded();
 
     if (!hasPlaylist) {
       this.currentTrack = null;
       this.isAmbientPlaying = false;
       this.deps.dispatchEventFn("ambientMusicError", {
-        message: "آرشیو آنلاین موسیقی در دسترس نیست. اتصال اینترنت را بررسی کن.",
+        message: "پلی‌لیست موسیقی در دسترس نیست.",
         cause: "playlist_unavailable",
       });
 
       return;
     }
 
-    this.advancePlaylistIndex(direction);
-    const resolvedTrack = await this.resolveOnlineTrackFromPlaylist();
+    if (!direction) {
+      const restored = this.deps.readCachedTrack(PLAYLIST_SOURCE);
 
-    if (!resolvedTrack) {
-      this.currentTrack = null;
-      this.isAmbientPlaying = false;
-      debugLog.warn("Audio", "Online tracks unavailable after resolution attempts.");
-      this.deps.dispatchEventFn("ambientMusicError", {
-        message: "هیچ ترک آنلاینی برای پخش یافت نشد. اتصال اینترنت را بررسی کن.",
-        cause: "track_resolution_failed",
-      });
+      if (restored) {
+        const matchedIndex = findMatchingPlaylistIndex(this.playlist, restored.url);
 
-      return;
+        if (matchedIndex >= 0) {
+          this.currentTrackIndex = matchedIndex;
+          this.currentTrack = resolvePlaylistTrack(this.playlist[matchedIndex]);
+
+          if (this.isAmbientPlaying) await this.playCurrentTrack();
+          this.onTrackUpdateCallback?.(this.currentTrack);
+
+          return;
+        }
+      }
     }
 
-    this.currentTrack = resolvedTrack;
-    this.deps.writeCachedTrack(ONLINE_SOURCE, this.currentTrack);
+    this.advancePlaylistIndex(direction);
+
+    const selectedItem = this.playlist[this.currentTrackIndex];
+    this.currentTrack = resolvePlaylistTrack(selectedItem);
+    this.deps.writeCachedTrack(PLAYLIST_SOURCE, this.currentTrack);
 
     if (this.isAmbientPlaying) await this.playCurrentTrack();
 
     this.onTrackUpdateCallback?.(this.currentTrack);
+  }
+
+  private async downloadTrackWithFallback(requestUrl: string): Promise<Response> {
+    try {
+      return await fetchAudioResponse(this.deps.fetchFn, requestUrl);
+    } catch (primaryError) {
+      const fallbackUrl = getFallbackAudioUrl(requestUrl);
+
+      if (!fallbackUrl) throw primaryError;
+
+      debugLog.warn("Audio", "Primary audio host failed; trying fallback host.", {
+        primaryUrl: requestUrl,
+        fallbackUrl,
+      });
+
+      return fetchAudioResponse(this.deps.fetchFn, fallbackUrl);
+    }
   }
 
   private async getPlayableUrl(url: string): Promise<string> {
@@ -245,17 +262,7 @@ export class AmbientManager {
         debugLog.info("Audio", "Downloading audio after explicit user playback request.", {
           url: requestUrl,
         });
-        const timeout = createTimeoutSignal(AUDIO_DOWNLOAD_TIMEOUT_MS);
-
-        try {
-          response = await this.deps.fetchFn(requestUrl, { signal: timeout.signal });
-        } finally {
-          timeout.cleanup();
-        }
-
-        if (!response.ok) {
-          throw new Error(`Audio request failed: ${response.status} ${response.statusText}`);
-        }
+        response = await this.downloadTrackWithFallback(requestUrl);
 
         try {
           await cache.put(requestUrl, response.clone());
@@ -294,9 +301,11 @@ export class AmbientManager {
     if (!this.ambientAudio) {
       this.ambientAudio = this.deps.createAudioFn();
       this.ambientAudio.preload = "none";
-      this.ambientAudio.loop = true;
       this.ambientAudio.volume = 0.3;
+      this.ambientAudio.addEventListener?.("ended", this.handleAudioEnded);
     }
+
+    this.ambientAudio.loop = this.playlist.length <= 1;
 
     try {
       const playableUrl = await this.getPlayableUrl(this.currentTrack.url);
@@ -312,7 +321,7 @@ export class AmbientManager {
         error,
       });
       this.deps.dispatchEventFn("ambientMusicError", {
-        message: "پخش آهنگ ناموفق بود. اتصال و منبع فایل را بررسی کن.",
+        message: "پخش آهنگ ناموفق بود. اتصال اینترنت و منبع فایل را بررسی کن.",
         cause: error,
       });
     }

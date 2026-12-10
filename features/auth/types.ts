@@ -80,6 +80,8 @@ export interface AuthStatusSnapshot {
   workspaceName: string;
   requiresSetupKey: boolean;
   backend: AuthBackendKind;
+  /** True when a Cloudflare-backed account is being authenticated from this device’s offline cache. */
+  offlineFallback?: boolean;
 }
 
 export type AuditEventAction =
@@ -180,6 +182,51 @@ export interface UserPreferencesSnapshot {
   dailyIconsEnabled?: boolean;
   /** Optional, per-user opt-in for the Android animated home-screen widget. */
   animatedHomeWidgetEnabled?: boolean;
+}
+
+/** Portable dashboard appearance and layout fields; excludes profile and device state. */
+export type SharedPersonalizationSnapshot = Pick<
+  UserPreferencesSnapshot,
+  | "version"
+  | "updatedAt"
+  | "groupsOrder"
+  | "segmentOrderByGroup"
+  | "groupConfigs"
+  | "groupsCols"
+  | "workspaceDisplayMode"
+  | "themePreset"
+  | "themeOverrides"
+  | "isDark"
+  | "accent3"
+  | "accent4"
+  | "accent4Secondary"
+  | "accent4CycleEnabled"
+  | "darkBlackness"
+  | "lightWhiteness"
+  | "animationsEnabled"
+  | "showSegmentSettingsMenus"
+  | "segmentPersonalizations"
+  | "groupPersonalizations"
+  | "themeTransitionVariant"
+  | "headerTitle"
+  | "selectedFont"
+  | "isSidebarCollapsed"
+  | "manualSaveMode"
+  | "sliderStyle"
+  | "savedTrellisLayouts"
+>;
+
+export interface SharedPersonalizationSummary {
+  id: string;
+  title: string;
+  authorDisplayName: string;
+  createdAt: number;
+  updatedAt: number;
+  isOwner: boolean;
+}
+
+export interface SharedPersonalizationRecord extends SharedPersonalizationSummary {
+  snapshot: SharedPersonalizationSnapshot;
 }
 
 export interface AuthActionResult<T = void> {

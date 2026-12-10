@@ -55,7 +55,12 @@ import {
   buildDeleteSegmentFrame,
   buildUpdateRuleFrame,
 } from "../features/iot/services/mqtt/segmentPublishers.ts";
-import { fetchArchivePlaylist, fetchTrackUrl } from "../lib/audio/playlist.ts";
+import { AmbientManager } from "../lib/audio/AmbientManager.ts";
+import {
+  getFallbackAudioUrl,
+  getInstrumentalPlaylist,
+  resolvePlaylistTrack,
+} from "../lib/audio/playlist.ts";
 import {
   CircuitBreaker,
   CircuitOpenError,
@@ -536,23 +541,54 @@ describe("Phase 1 Safety Net: IoT Store, Local WS Client, Playlist & AP Validati
     assert.deepEqual(seen, [{ pin: "12", val: true }]);
   });
 
-  it("resolves Archive.org playlist & nested MP3 track URLs with injected fetch", async () => {
-    const playlist = await fetchArchivePlaylist(async () => {
-      return new Response(JSON.stringify({ response: { docs: [{ identifier: "track_1" }] } }), {
-        status: 200,
-      });
-    });
-    assert.equal(playlist.length, 1);
+  it("loads and cycles through the online instrumental playlist without bloating public assets", async () => {
+    const playlist = getInstrumentalPlaylist();
+    assert.equal(playlist.length, 19);
 
-    const trackUrl = await fetchTrackUrl("my album", async () => {
-      return new Response(
-        JSON.stringify({
-          files: [{ name: "folder/song name.mp3", format: "128Kbps MP3" }],
-        }),
-        { status: 200 },
-      );
+    const firstTrack = resolvePlaylistTrack(playlist[0]);
+    const secondTrack = resolvePlaylistTrack(playlist[1]);
+    assert.equal(firstTrack.isLocal, false);
+    assert.match(firstTrack.url, /^https:\/\/cdn\.jsdelivr\.net\/.+\/assets\/audio\/playlist\/1\.mp3$/);
+    assert.match(
+      getFallbackAudioUrl(firstTrack.url) ?? "",
+      /^https:\/\/raw\.githubusercontent\.com\/.+\/assets\/audio\/playlist\/1\.mp3$/,
+    );
+
+    const playedUrls = [];
+    const manager = new AmbientManager({
+      isBrowserEnvironment: () => true,
+      randomFn: () => 0,
+      readCachedTrack: () => null,
+      writeCachedTrack: () => {},
+      getAudioContextFn: () => null,
+      resolvePlayableUrlFn: async (url) => url,
+      createAudioFn: () => {
+        const audio = {
+          preload: "none",
+          loop: false,
+          volume: 0.3,
+          src: "",
+          currentTime: 0,
+          play: async () => {
+            playedUrls.push(audio.src);
+          },
+          pause: () => {},
+        };
+
+        return audio;
+      },
     });
-    assert.equal(trackUrl, "https://archive.org/download/my%20album/folder/song%20name.mp3");
+
+    await manager.start(true);
+    assert.equal(manager.isAmbientPlaying, true);
+    assert.equal(manager.currentTrack?.url, firstTrack.url);
+
+    await manager.loadAmbientTrack("next");
+    assert.equal(manager.currentTrack?.url, secondTrack.url);
+
+    await manager.loadAmbientTrack("prev");
+    assert.equal(manager.currentTrack?.url, firstTrack.url);
+    assert.deepEqual(playedUrls, [firstTrack.url, secondTrack.url, firstTrack.url]);
   });
 
   it("drops invalid Wi-Fi AP credentials (short password) while keeping cleared or valid AP configs", () => {
@@ -601,8 +637,8 @@ describe("Phases 2-9 Hardening: Circuit Breaker, Retries, Consistency & Sizing",
       false,
       undefined,
       useIoTStore.getState().setPinsState,
-      () => {},
-      () => {},
+      () => { },
+      () => { },
       {
         syncSinglePin: async () => false,
         syncBatchPins: async () => false,
@@ -616,8 +652,8 @@ describe("Phases 2-9 Hardening: Circuit Breaker, Retries, Consistency & Sizing",
         { targetPin: "2", actionOn: true },
         { targetPin: "4", actionOn: false },
       ],
-      () => {},
-      () => {},
+      () => { },
+      () => { },
       {
         syncSinglePin: async () => false,
         syncBatchPins: async () => {

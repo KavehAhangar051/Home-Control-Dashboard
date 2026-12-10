@@ -1,8 +1,77 @@
+## Dashboard 1.41.3 — Add safe offline group voice control
+
+- Adds natural Persian on/off matching for named groups in push-to-talk and Android always-on voice control. Group names enter Vosk's contextual grammar, but the resolver only dispatches a group when every member is a unique, writable output the current user is authorized to control; mixed, inaccessible, invalid, or ambiguous groups fail closed. No operation beyond on/off is introduced. Dashboard-only PATCH; Native remains 1.10.3.
+
+## Dashboard 1.41.2 — تقسیم ماژولار موتور ورودی آنالوگ
+
+- فایل `features/iot/utils/analogInput.ts` (۱۱۵۴ خط) به هشت ماژول متمرکز تقسیم شد: ثابت‌ها، تایپ‌ها، پریمتیوهای ADC، گاردها، کالیبراسیون LM35، کالیبراسیون LDR، نرمال‌سازی interpretation و تبدیل مقادیر؛ `analogInput.ts` اکنون فقط re-export است.
+- رفتار، payload و API عمومی کاملاً بدون تغییر باقی ماندند (برابری ۶۴ export به‌صورت ماشینی تأیید شد)؛ بهبود در خوانایی، سرعت HMR و قابلیت tree-shaking است.
+- Dashboard PATCH؛ Native بدون تغییر (1.10.3).
+
+## Dashboard 1.41.1 — میزبانی آنلاین پلی‌لیست بیکلام برای جلوگیری از افزایش حجم برنامه
+
+- فایل‌های صوتی ۱۹ قطعهٔ پلی‌لیست بیکلام از `public/audio/playlist/` به `assets/audio/playlist/` منتقل شدند تا در خروجی استاتیک (`out/`)، بستهٔ OTA و APK اندروید بسته‌بندی نشوند و حجم اپلیکیشن افزایش نیابد.
+- `playlist.ts` و `AmbientManager.ts` برای دریافت آنلاین قطعات از روی مخزن عمومی (`cdn.jsdelivr.net` با fallback به `raw.githubusercontent.com`) هنگام فعال‌سازی موزیک پس‌زمینه و کش انتخابی در `CacheStorage` به‌روزرسانی شدند.
+- Dashboard PATCH؛ Native بدون تغییر (1.10.3).
+
+## Dashboard 1.41.0 — جایگزینی پلی‌لیست بیکلام محلی برای موزیک پس‌زمینه
+
+- پلی‌لیست جدید شامل ۱۹ قطعهٔ بیکلام (`public/audio/playlist/*.mp3`) جایگزین دریافت آنلاین از Archive.org شد تا با روشن کردن «موزیک پس‌زمینه»، قطعات بدون نیاز به اینترنت و با پشتیبانی از مسیر GitHub Pages و Capacitor پخش شوند.
+- پخش خودکار قطعهٔ بعدی پس از پایان هر قطعه و نمایش دکمه‌های «آهنگ قبلی»، «آهنگ بعدی» و «دانلود موزیک» برای پلی‌لیست محلی در `AudioTrackInfo` فعال شد؛ خطاها و کش `localStorage` نیز به منبع جدید (`local-playlist`) منتقل شدند.
+- Dashboard MINOR؛ Native بدون تغییر (1.10.3).
+
+## Dashboard 1.40.0 — پشتیبانی از ماژول‌های آماده و رفع موانع بیلد
+
+- پشتیبانی داشبورد از ماژول‌های آمادهٔ چندپایه، از جمله شیفت‌رجیستر 74HC595 با تخصیص سه GPIO و مدیریت کانال‌های مجازی اضافه شد.
+- مسیر کامپوننت هشدار، export ثابت‌های vPin و تعریف مشترک Segment اصلاح شد تا کامپایل Next.js و typecheck روی مدل کامل سگمنت‌ها انجام شود.
+- یک هشدار lint در کلاس متن ticker و اختلاف‌های نهایی Biome نیز رفع شدند.
+- قالب خروجی ESP_CFG_V2 و انتظار تست‌های تایمر با قرارداد فعلی هماهنگ شدند؛ قالب‌بندی فایل‌های Mergeشده نیز با Biome یکسان شد.
+- Dashboard MINOR؛ Native بدون تغییر (1.10.3).
+
+## Dashboard 1.39.2 — دسترسی صحیح به تنظیمات محلی اشتراکی
+
+- پنل قالب‌های اشتراکی به مسیر «تنظیمات اصلی → پایداری و بهینه‌سازی → پشتیبان‌گیری و همگام‌سازی» منتقل شد؛ دیگر در تحلیل سنسورها نمایش داده نمی‌شود.
+- دو قرارداد تست قدیمی تایمر با امضای فعلی محاسبهٔ زمان و تشخیص نوع اتوماسیون هماهنگ شدند تا گیت تست مانع بسته‌سازی OTA نشود.
+- PATCH داشبورد؛ Native بدون تغییر (1.10.3).
+
+## Dashboard 1.39.1 — تکمیل انتشار قالب‌های اشتراکی
+
+- اصلاح قالب‌بندی فایل‌های کلاینت قالب‌های اشتراکی برای عبور از گیت قالب‌بندی مخزن؛ رفتار انتشار، دریافت و اعمال تنظیمات تغییری نکرده است.
+- PATCH Dashboard؛ Native بدون تغییر (1.10.3).
+
+## Dashboard 1.39.0 — اشتراک‌گذاری تنظیمات محلی
+
+- امکان انتشار بسته‌های شخصی‌سازی محلی با عنوان دلخواه در پایگاه داده اضافه شد؛ کاربران واردشده می‌توانند عنوان و نام منتشرکننده را در بخش «پایداری و بهینه‌سازی → پشتیبان‌گیری و همگام‌سازی» ببینند و نسخهٔ انتخاب‌شده را روی داشبورد خود دریافت و اعمال کنند.
+- هر کاربر می‌تواند بسته‌های منتشرشدهٔ خودش را حذف کند؛ مالکیت حذف در Worker بررسی می‌شود و عنوان هر کاربر در محدودهٔ حساب خودش یکتا است.
+- فقط رنگ‌ها، تم، چیدمان گروه‌ها و قطعات، شخصی‌سازی‌ها و طرح‌های ذخیره‌شدهٔ Trellis منتقل می‌شوند؛ اطلاعات پروفایل، گفتار، آیکون‌های شخصی و پیکربندی سخت‌افزار/ESP32/MQTT جدا می‌مانند.
+- Dashboard MINOR؛ Native بدون تغییر (1.10.3).
+
+## Dashboard 1.38.12 — ورود آفلاین حساب‌های همگام‌شده
+
+- پس از ورود موفق آنلاین، حساب همان کاربر با هش امن رمز در حافظهٔ محلی همان دستگاه ثبت می‌شود تا در قطع اینترنت نیز بتوان به داشبورد وارد شد.
+- خزانهٔ آفلاین هر Cloudflare Worker جداست؛ اطلاعات حساب و مجوزها در اتصال آنلاین تازه‌سازی می‌شوند و محدودیت تغییرات سروریِ دریافت‌نشده در زمان آفلاین به کاربر اعلام می‌شود.
+- نشست محلی از توکن Cloudflare جدا نگه داشته می‌شود و پاسخ 401 سرویس ابری، ورود آفلاین را به‌اشتباه باطل نمی‌کند.
+- PATCH داشبورد؛ Native بدون تغییر.
+
+## Dashboard 1.38.11 — انتخاب سادهٔ آیکون برنامه
+
+- بخش شلوغ تقویم آیکون‌ها با یک انتخاب‌گر ساده برای آیکون اصلی برنامه جایگزین شد؛ گزینهٔ فاویکان مرورگر و توضیحات فنی از رابط شخصی‌سازی حذف شدند. انتخاب طرح فقط در نسخهٔ نصب‌شدهٔ Android نمایش داده می‌شود و تغییر آن از طریق قابلیت بومی برنامه انجام می‌گیرد.
+- PATCH داشبورد؛ Native به 1.10.3 ارتقا یافته است تا پشتیبانی واقعی لانچر همراه همین تغییر ارائه شود.
+
+## Native 1.10.3 — اعمال آیکون انتخاب‌شده در لانچر Android
+
+- پنج ورودی لانچر (پیش‌فرض و چهار طرح آماده) به‌صورت Activity Alias در بستهٔ Android تعریف شدند. انتخاب کاربر در SharedPreferences بومی ذخیره و فقط همان ورودی فعال می‌شود؛ بنابراین آیکون واقعی برنامه پس از بستن و بازکردن آن باقی می‌ماند.
+- دارایی‌های آیکون هنگام آماده‌سازی Android در منابع APK قرار می‌گیرند؛ تغییر آیکون از مسیر میانبر صفحهٔ اصلی یا ویجت عبور نمی‌کند. Native PATCH با Android versionCode برابر 79237.
+
 <!-- Canonical product history: Dashboard and Native release notes belong here. VERSIONING.md defines policy and automation, not a second changelog. Documentation/CI-only maintenance does not create a product version entry. -->
 
-## Dashboard 1.38.10 — Add safe natural voice control for groups
+## Dashboard 1.38.10 — Silence notifications, size them for phones, protect animation quality
 
-- Adds natural Persian on/off matching for named groups in push-to-talk and Android always-on voice control. Group names enter Vosk's contextual grammar, but the resolver only dispatches a group when every member is a unique, writable output the current user is authorized to control; mixed, inaccessible, invalid, or ambiguous groups fail closed. No new operation beyond on/off is introduced. Dashboard-only PATCH; Native remains 1.10.2.
+- Adds a notification control in Settings → Stability → «عملکرد و تجربه کاربری». Its card switch mutes the stack outright, and a three-way pill chooses «همه» / «فقط مهم» / «هیچ‌کدام». The choice is browser-local (`notificationsMode`, persisted with the other preferences) and is applied once inside the toast runtime, so it covers every notification source — store toasts, Cloudflare sync, MQTT, voice feedback — without touching their ~40 call sites. Muting clears what is already on screen and stops queuing new toasts; «فقط مهم» keeps warnings, errors and any toast that carries an action.
+- Keeps accessibility truthful while muted: hidden routine notifications no longer reach `aria-live`, but errors and action-bearing notifications are still announced, so turning visuals off cannot hide a failure from a screen reader.
+- Shrinks the notification card on phones, which was the oversized element in the app: title 14px → 13px on a single 2-line clamp, message 12px → 11px with a 1-line clamp, padding and gaps tightened, close button 36px → 32px, and the stacked-card overlap 42px → 30px. The desktop card keeps its current metrics.
+- Enforces the rule that animation quality is never traded for frame rate: `resolveAdaptivePerformanceTier` now returns the full design whenever animations are enabled, on every device, and only the explicit "animations off" preference selects the lite tier. The frame-budget sampler still records cadence for diagnostics but can no longer change what is rendered; `tests/animation-fidelity.test.mjs` and `tests/frame-budget.test.mjs` assert that a 100%-dropped-frame session keeps the full tier.
+- Adds `lib/notifications/policy.ts` with `tests/notification-policy.test.mjs` (7 cases) so visibility, announcement and persisted-value rules are testable without a DOM. Dashboard MINOR series continues as 1.38.10; Native remains 1.10.2.
 
 ## Dashboard 1.38.9 — Normalize condition search once per filter pass
 
