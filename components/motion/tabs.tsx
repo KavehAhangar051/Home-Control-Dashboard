@@ -4,6 +4,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   cancelFrame,
+  type Easing,
   frame,
   MotionConfig,
   type MotionValue,
@@ -26,6 +27,7 @@ import {
   useState,
 } from "react";
 import { useDashboardReducedMotion } from "@/components/motion/use-dashboard-reduced-motion";
+import { type TabMotionStyle, usePreferencesStore } from "@/features/iot/hooks/usePreferencesStore";
 import { triggerHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 
@@ -57,6 +59,9 @@ interface TabsContextValue {
   layoutId: string;
   variant: Variant;
   icons: IconDisplay;
+  tabMotionStyle: TabMotionStyle;
+  reduceMotion: boolean;
+  direction: "rtl" | "ltr";
   track: Track;
   placed: boolean;
   setPlaced: (placed: boolean) => void;
@@ -90,6 +95,12 @@ const TABS_TRANSITION: Transition = {
 };
 
 const REDUCED_TRANSITION: Transition = { duration: 0 };
+
+/**
+ * Motion types `ease` as a named curve or a cubic-bezier tuple, so the stepped
+ * timing used by the block-fill indicator is declared once and reused.
+ */
+const BLOCK_FILL_EASE = "steps(6, end)" as unknown as Easing;
 const INDICATOR_RADIUS_STYLE = { borderRadius: 9999 } as const;
 const ICON_GAP = 6;
 const TAB_ID_UNSAFE_RE = /[^\w-]/g;
@@ -104,6 +115,7 @@ export function Tabs<T extends string = string>({
   sound = false,
   children,
   className,
+  dir = "rtl",
 }: {
   defaultValue?: T;
   value?: T;
@@ -114,11 +126,13 @@ export function Tabs<T extends string = string>({
   sound?: boolean;
   children: ReactNode;
   className?: string;
+  dir?: "rtl" | "ltr";
 }) {
   const [internal, setInternal] = useState<string>(defaultValue ?? "");
   const layoutId = useId();
   const baseId = useId();
   const reduce = useDashboardReducedMotion();
+  const tabMotionStyle = usePreferencesStore((state) => state.tabMotionStyle);
   const controlled = value !== undefined;
   const current = controlled ? value : internal;
 
@@ -201,6 +215,9 @@ export function Tabs<T extends string = string>({
       layoutId,
       variant,
       icons,
+      tabMotionStyle,
+      reduceMotion: reduce,
+      direction: dir,
       track,
       placed,
       setPlaced,
@@ -221,6 +238,9 @@ export function Tabs<T extends string = string>({
       scrollLeftLabel,
       scrollRightLabel,
       setValue,
+      tabMotionStyle,
+      dir,
+      reduce,
       tabId,
       tabStop,
       tabsKey,
@@ -233,7 +253,7 @@ export function Tabs<T extends string = string>({
   return (
     <MotionConfig transition={reduce ? REDUCED_TRANSITION : TABS_TRANSITION}>
       <TabsCtx.Provider value={contextValue}>
-        <m.div layoutRoot className={className}>
+        <m.div layoutRoot dir={dir} className={className}>
           {children}
         </m.div>
       </TabsCtx.Provider>
@@ -816,6 +836,9 @@ export function TabsTrigger({
     layoutId,
     variant,
     icons,
+    tabMotionStyle,
+    reduceMotion,
+    direction,
     track,
     placed,
     tabStop,
@@ -887,10 +910,13 @@ export function TabsTrigger({
   }
 
   const tracked = icons === "selected" && placed;
+  const motionStyle = reduceMotion ? "static" : tabMotionStyle;
+  const showMovingIndicator = active && motionStyle === "glide";
+  const revealFrom = direction === "rtl" ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)";
 
   return (
-    <div className={cn("shrink-0", !tracked && "relative")}>
-      {active && tracked ? (
+    <div className={cn("shrink-0", (!tracked || motionStyle !== "glide") && "relative")}>
+      {showMovingIndicator && tracked ? (
         <m.span
           key="tracked"
           data-tabs-indicator=""
@@ -900,7 +926,7 @@ export function TabsTrigger({
             indicatorClassName,
           )}
         />
-      ) : active ? (
+      ) : showMovingIndicator ? (
         <m.span
           key="layout"
           data-tabs-indicator=""
@@ -908,6 +934,27 @@ export function TabsTrigger({
           layout
           layoutDependency={active}
           style={INDICATOR_RADIUS_STYLE}
+          className={cn(
+            "pointer-events-none absolute inset-0 rounded-full bg-accent3 shadow-xs",
+            indicatorClassName,
+          )}
+        />
+      ) : null}
+      {motionStyle === "block-fill" ? (
+        <m.span
+          aria-hidden="true"
+          initial={false}
+          animate={{ clipPath: active ? "inset(0)" : revealFrom }}
+          transition={{ duration: reduceMotion ? 0 : 0.24, ease: BLOCK_FILL_EASE }}
+          className={cn(
+            "pointer-events-none absolute inset-0 rounded-full bg-accent3 shadow-xs",
+            indicatorClassName,
+          )}
+        />
+      ) : null}
+      {active && motionStyle === "static" ? (
+        <span
+          aria-hidden="true"
           className={cn(
             "pointer-events-none absolute inset-0 rounded-full bg-accent3 shadow-xs",
             indicatorClassName,
@@ -927,20 +974,24 @@ export function TabsTrigger({
           if (!event.defaultPrevented) setValue(value);
         }}
         className={cn(
-          "relative z-10 inline-flex min-h-9 sm:min-h-8 cursor-pointer items-center justify-center whitespace-nowrap rounded-full bg-transparent px-3.5 py-1.5 text-sm font-medium text-text-secondary outline-none transition-[color,scale] duration-150 hover:text-text-primary active:not-disabled:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent3",
+          "relative z-10 inline-flex min-h-9 sm:min-h-8 cursor-pointer items-center justify-center whitespace-nowrap rounded-full bg-transparent px-3.5 py-1.5 text-sm font-medium outline-none transition-[color,scale] duration-150 hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent3",
+          !reduceMotion && "active:not-disabled:scale-[0.96]",
+          active && motionStyle !== "glide" ? "text-accent3-foreground" : "text-text-secondary",
           className,
         )}
       >
         {content}
-        <span
-          data-tabs-label=""
-          aria-hidden="true"
-          inert
-          className="pointer-events-none absolute inset-0 inline-flex items-center justify-center text-accent3-foreground [gap:inherit] [padding:inherit]"
-          style={{ clipPath: initialClip }}
-        >
-          {content}
-        </span>
+        {motionStyle === "glide" ? (
+          <span
+            data-tabs-label=""
+            aria-hidden="true"
+            inert
+            className="pointer-events-none absolute inset-0 inline-flex items-center justify-center text-accent3-foreground [gap:inherit] [padding:inherit]"
+            style={{ clipPath: active ? "inset(0)" : initialClip }}
+          >
+            {content}
+          </span>
+        ) : null}
       </button>
     </div>
   );
