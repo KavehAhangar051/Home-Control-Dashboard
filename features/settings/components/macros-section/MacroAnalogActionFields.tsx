@@ -7,11 +7,7 @@ import { DashboardSlider } from "@/components/motion/dashboard-slider";
 import { Tabs, TabsList, TabsTrigger } from "@/components/motion/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type {
-  MacroAction,
-  MacroAnalogMode,
-  MacroAnalogStepUnit,
-} from "@/features/iot";
+import type { MacroAction, MacroAnalogMode, MacroAnalogStepUnit } from "@/features/iot";
 import {
   analogDutyToPercent,
   clampAnalogValue,
@@ -19,10 +15,7 @@ import {
   hasExplicitAnalogTargetValue,
   percentToAnalogDuty,
 } from "@/features/iot";
-import {
-  normalizeRuleEffectConfig,
-  type RuleEffectConfig,
-} from "@/features/iot";
+import { normalizeRuleEffectConfig, type RuleEffectConfig } from "@/features/iot";
 import { RuleEffectActionFields } from "@/features/iot";
 import { isJsonNumber } from "@/lib/json";
 
@@ -140,26 +133,26 @@ export function MacroAnalogActionFields({
       <Tabs value={mode} onValueChange={handleModeChange} variant="pill" icons="selected" sound>
         <TabsList
           aria-label={`حالت کنترل آنالوگ عملیات ${index + 1}`}
-          className={`grid w-full min-w-0 gap-1 rounded-xl border border-border-color bg-bg-primary p-1 ${allowLightingEffect ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}
+          className={`grid w-full min-w-0 gap-0.5 rounded-lg border border-border-color bg-bg-primary p-0.5 ${allowLightingEffect ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}
         >
           <TabsTrigger
             value="set"
             icon={<SlidersHorizontal className="size-3.5 shrink-0" aria-hidden="true" />}
-            className="min-h-12 w-full min-w-0 whitespace-normal px-2 py-2 text-center text-xs font-semibold leading-5 sm:min-h-11 sm:px-2.5 sm:text-sm"
+            className="min-h-8 w-full min-w-0 whitespace-normal px-1.5 py-1 text-center text-[10px] font-semibold leading-4 sm:min-h-9 sm:px-2 sm:text-[11px]"
           >
             مقدار دقیق
           </TabsTrigger>
           <TabsTrigger
             value="step"
             icon={<ArrowUpDown className="size-3.5 shrink-0" aria-hidden="true" />}
-            className="min-h-12 w-full min-w-0 whitespace-normal px-2 py-2 text-center text-xs font-semibold leading-5 sm:min-h-11 sm:px-2.5 sm:text-sm"
+            className="min-h-8 w-full min-w-0 whitespace-normal px-1.5 py-1 text-center text-[10px] font-semibold leading-4 sm:min-h-9 sm:px-2 sm:text-[11px]"
           >
             تغییر پله‌ای
           </TabsTrigger>
           <TabsTrigger
             value="power"
             icon={<Power className="size-3.5 shrink-0" aria-hidden="true" />}
-            className="min-h-12 w-full min-w-0 whitespace-normal px-2 py-2 text-center text-xs font-semibold leading-5 sm:min-h-11 sm:px-2.5 sm:text-sm"
+            className="min-h-8 w-full min-w-0 whitespace-normal px-1.5 py-1 text-center text-[10px] font-semibold leading-4 sm:min-h-9 sm:px-2 sm:text-[11px]"
           >
             روشن/خاموش
           </TabsTrigger>
@@ -167,7 +160,7 @@ export function MacroAnalogActionFields({
             <TabsTrigger
               value="effect"
               icon={<Sparkles className="size-3.5 shrink-0" aria-hidden="true" />}
-              className="min-h-12 w-full min-w-0 whitespace-normal px-2 py-2 text-center text-xs font-semibold leading-5 sm:min-h-11 sm:px-2.5 sm:text-sm"
+              className="min-h-8 w-full min-w-0 whitespace-normal px-1.5 py-1 text-center text-[10px] font-semibold leading-4 sm:min-h-9 sm:px-2 sm:text-[11px]"
             >
               افکت نوری
             </TabsTrigger>
@@ -185,7 +178,7 @@ export function MacroAnalogActionFields({
       )}
 
       {mode === "set" && (
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-text-secondary">شدت هدف ({pwmResolution} بیت)</span>
             <span dir="ltr" className="font-mono font-semibold tabular-nums text-accent3">
@@ -239,7 +232,7 @@ export function MacroAnalogActionFields({
                         actionOn: presetDuty > 0,
                       })
                     }
-                    className="min-h-11 min-w-12 px-2 font-mono text-xs tabular-nums sm:min-h-9"
+                    className="min-h-8 min-w-10 px-1.5 font-mono text-[11px] tabular-nums"
                   >
                     {pct}%
                   </Button>
@@ -267,7 +260,7 @@ export function MacroAnalogActionFields({
 
                   onChange({ analogMode: "set", targetValue: clamped, actionOn: clamped > 0 });
                 }}
-                className="h-11 w-24 bg-card-bg-solid px-2 font-mono text-base tabular-nums sm:h-9 sm:text-sm"
+                className="h-9 w-20 bg-card-bg-solid px-2 font-mono text-base tabular-nums sm:text-sm"
               />
             </div>
           </div>
@@ -275,15 +268,15 @@ export function MacroAnalogActionFields({
       )}
 
       {mode === "step" && (
-        <div className="space-y-2.5">
-          <div className="grid grid-cols-2 gap-1 rounded-xl border border-border-color bg-card-bg-solid p-1">
+        <div className="space-y-2">
+          <div className="grid grid-cols-2 gap-0.5 rounded-lg border border-border-color bg-card-bg-solid p-0.5">
             <Button
               type="button"
               size="sm"
               variant={stepUnit === "percent" ? "accent" : "outline"}
               aria-pressed={stepUnit === "percent"}
               onClick={() => onChange({ analogMode: "step", stepUnit: "percent" })}
-              className="min-h-11 w-full px-2 text-xs font-semibold sm:min-h-9"
+              className="min-h-8 w-full px-2 text-[10px] font-semibold sm:text-[11px]"
             >
               تغییر درصدی (٪)
             </Button>
@@ -293,7 +286,7 @@ export function MacroAnalogActionFields({
               variant={stepUnit === "raw" ? "accent" : "outline"}
               aria-pressed={stepUnit === "raw"}
               onClick={() => onChange({ analogMode: "step", stepUnit: "raw" })}
-              className="min-h-11 w-full px-2 text-xs font-semibold sm:min-h-9"
+              className="min-h-8 w-full px-2 text-[10px] font-semibold sm:text-[11px]"
             >
               تغییر خام (۰..{maxDuty})
             </Button>
@@ -335,7 +328,7 @@ export function MacroAnalogActionFields({
               onBlur={() => {
                 setStepDraft(String(stepDelta));
               }}
-              className="min-h-11 bg-card-bg-solid font-mono text-base tabular-nums sm:min-h-9 sm:text-sm"
+              className="min-h-9 bg-card-bg-solid px-2.5 font-mono text-base tabular-nums sm:text-sm"
             />
           </div>
 
@@ -345,7 +338,7 @@ export function MacroAnalogActionFields({
                 stepUnit === "percent"
                   ? delta
                   : (delta < 0 ? -1 : 1) *
-                  Math.max(1, percentToAnalogDuty(Math.abs(delta), pwmResolution));
+                    Math.max(1, percentToAnalogDuty(Math.abs(delta), pwmResolution));
 
               const isSelected = stepDelta === targetDelta;
 
@@ -363,7 +356,7 @@ export function MacroAnalogActionFields({
                       stepDelta: targetDelta,
                     })
                   }
-                  className="min-h-11 min-w-12 px-2 font-mono text-xs tabular-nums sm:min-h-9"
+                  className="min-h-8 min-w-10 px-1.5 font-mono text-[11px] tabular-nums"
                 >
                   {targetDelta > 0 ? `+${targetDelta}` : targetDelta}
                   {stepUnit === "percent" ? "%" : ""}
@@ -376,7 +369,7 @@ export function MacroAnalogActionFields({
 
       {mode === "power" && (
         <div className="space-y-2">
-          <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-border-color bg-card-bg-solid p-1">
+          <div className="grid grid-cols-3 gap-0.5 rounded-lg border border-border-color bg-card-bg-solid p-0.5">
             <Button
               type="button"
               size="sm"
@@ -390,7 +383,7 @@ export function MacroAnalogActionFields({
                   targetValue: undefined,
                 })
               }
-              className="min-h-11 w-full px-2 py-1 text-xs font-semibold sm:min-h-9"
+              className="min-h-8 w-full px-1.5 py-1 text-[10px] font-semibold sm:text-[11px]"
             >
               روشن کردن
             </Button>
@@ -407,7 +400,7 @@ export function MacroAnalogActionFields({
                   targetValue: undefined,
                 })
               }
-              className="min-h-11 w-full px-2 py-1 text-xs font-semibold sm:min-h-9"
+              className="min-h-8 w-full px-1.5 py-1 text-[10px] font-semibold sm:text-[11px]"
             >
               خاموش کردن
             </Button>
@@ -424,7 +417,7 @@ export function MacroAnalogActionFields({
                   targetValue: undefined,
                 })
               }
-              className="min-h-11 w-full px-2 py-1 text-xs font-semibold sm:min-h-9"
+              className="min-h-8 w-full px-1.5 py-1 text-[10px] font-semibold sm:text-[11px]"
             >
               معکوس (Toggle)
             </Button>
