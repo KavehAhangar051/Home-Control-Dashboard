@@ -998,11 +998,14 @@ function findBestMatchingOutputGroup(
   conversationalMode: boolean,
 ): ResolvedGroupCandidate | null {
   const groupSubject = normalizeSemanticVoicePhrase(requestedName).replace(
-    /^(?:گروه|دسته|بخش|همه|تمام|کل)\s+/u,
+    /^(?:گروه|دسته|بخش|همه|تمام|کل)\s+|\s+(?:گروه|دسته|بخش)$/u,
     "",
   );
   const normalizedRequest = normalizePhonetics(groupSubject);
   if (!normalizedRequest) return null;
+
+  const normalizedRequestedWords = normalizedRequest.split(/\s+/u).filter(Boolean);
+  const normalizedRequestedSet = new Set(normalizedRequestedWords);
 
   let bestName = "";
   let bestScore = 0;
@@ -1012,11 +1015,29 @@ function findBestMatchingOutputGroup(
     const normalizedGroup = normalizePhonetics(normalizeSemanticVoicePhrase(groupName));
     if (!normalizedGroup) continue;
 
+    // Group labels may include a redundant category word, while callers naturally
+    // omit it. Compare words in either direction and score the more specific match.
+    const normalizedGroupWords = normalizedGroup.split(/\s+/u).filter(Boolean);
+    const normalizedGroupSet = new Set(normalizedGroupWords);
+    const requestCoveredByGroup = normalizedRequestedWords.every((word) =>
+      normalizedGroupSet.has(word),
+    );
+    const groupCoveredByRequest = normalizedGroupWords.every((word) =>
+      normalizedRequestedSet.has(word),
+    );
+    const wordCoverageScore = requestCoveredByGroup
+      ? normalizedRequestedWords.length / normalizedGroupWords.length
+      : groupCoveredByRequest
+        ? normalizedGroupWords.length / normalizedRequestedWords.length
+        : 0;
     const minLength = Math.min(normalizedGroup.length, normalizedRequest.length);
     const baseThreshold =
       minLength <= 4 ? SHORT_NAME_SIMILARITY_THRESHOLD : VOICE_SIMILARITY_THRESHOLD;
     const threshold = conversationalMode ? Math.max(baseThreshold, 0.8) : baseThreshold;
-    const score = computeSimilarity(normalizedGroup, normalizedRequest, threshold);
+    const score = Math.max(
+      computeSimilarity(normalizedGroup, normalizedRequest, threshold),
+      wordCoverageScore >= threshold ? wordCoverageScore : 0,
+    );
 
     if (score > bestScore) {
       secondScore = bestScore;
