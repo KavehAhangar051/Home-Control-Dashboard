@@ -1,11 +1,22 @@
 <!-- Canonical product history: Dashboard and Native release notes belong here. VERSIONING.md defines policy and automation, not a second changelog. Documentation/CI-only maintenance does not create a product version entry. -->
 
-## Dashboard 1.38.0 — Heading hierarchy and one type ladder
+## Dashboard 1.38.1 — Heading hierarchy and one type ladder
 
 - Gives every heading in the dashboard a single, documented role: `<h1>` `heading-page`, hero `heading-hero` on `<h2>`, panel `heading-panel` on `<h2>`, item `heading-item` on `<h3>`/`<h4>`, group `heading-group` on `<h3>`/`<h4>`, subgroup `heading-subgroup` on the deepest `<h4>`–`<h6>`. Six utilities in `app/globals.css` now own size, weight, line height and colour, and 74 screens and components stop sizing headings with ad-hoc `text-*` classes.
 - Fixes the structural gaps behind the inconsistent prominence: `CardTitle` can render as `<h2>`, `<h3>` or `<h4>`, canvas/trellis/spatial/palette headers move from `<h3>`-only to `<h2>` with the compact `heading-group` tier, settings panels (MQTT, Wi-Fi, OTA, stability, macros, conditions) sit at `panel`, their sub-cards at `item` and `group`, and the condition editor's `<h4>`/`<h5>` chain is replaced by a strictly descending `<h3>`–`<h6>` outline.
 - Adds `tests/heading-hierarchy.test.mjs` to CI: it walks every `.tsx` under `app/`, `components/` and `features/`, rejects skipped levels, a second `<h1>` that is not in a separate render branch, and any heading that sets its own size instead of a role. `DESIGN.md` § Typography documents the ladder and the level-to-role mapping.
-- Presentation only: component props, data contracts, ESP32 behavior and persisted settings are unchanged. Dashboard MINOR release (1.38.0); Native remains 1.10.1.
+- Presentation only: component props, data contracts, ESP32 behavior and persisted settings are unchanged. Dashboard MINOR release series (1.38.0); this patch carries it as 1.38.1; Native remains 1.10.1.
+## Dashboard 1.37.4 — Keep mobile dock panels aligned
+
+- Prevents the Modules and Automations popover panels from becoming narrower than the mobile dock bar by enforcing the measured bar width as their minimum width. Navigation and automation behavior are unchanged. Dashboard-only PATCH release; Native remains 1.10.1.
+
+## Dashboard 1.37.3 — Smooth Morph Select interactions
+
+- Reduces Morph Select work on open and hover by avoiding duplicate option registrations and limiting active-row updates to affected items. Keeps the shared-surface morph and option reveal, with a bounded stagger and a quicker single-layer active highlight. Dashboard-only PATCH release; Native remains 1.10.1.
+
+## Dashboard 1.37.2 — Align mobile dock panels and improve heading hierarchy
+
+- Matches the mobile dock's expandable panels to the rendered navigation bar width, including home, modules, automations and related panels. Makes the panel heading a clear semantic H2 while preserving existing navigation and automation behavior. Dashboard-only PATCH release; Native remains 1.10.1.
 
 ## Dashboard 1.37.1 — Mobile voice-command settings polish
 

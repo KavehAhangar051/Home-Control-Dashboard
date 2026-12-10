@@ -1280,6 +1280,7 @@ The APK download link exposes its Android API compatibility note through aria-de
 - The dashboard adapter in `components/ui/select.tsx` retains the existing `<Select><option /></Select>` API, option/optgroup parsing, controlled and uncontrolled values, synthetic change-event compatibility, form naming, error feedback, and density variants while using the composable Morph Select implementation in `components/motion/select-morph.tsx`.
 - The closed trigger is replaced by the open panel; both use one per-instance Motion `layoutId` so the trigger's surface grows into the panel and folds back into place. The panel mirrors the active value, includes a shared active-row highlight, keeps options scrollable, and restores focus to the trigger after selection or dismissal.
 - The shared implementation adapts BeUI's interaction to dashboard RTL, semantic tokens, `m.*` under `LazyMotion`, and `useDashboardReducedMotion`. It preserves keyboard typeahead, arrow/Home/End movement, disabled/grouped options, and all existing callers centrally. No device, persistence, MQTT, ESP32, or backend contracts change.
+- Visible options subscribe to active-state updates by value, so pointer movement notifies only the previously active and newly active rows instead of rerendering the whole list. The hidden registrar remains the sole option-registration source; mounting visible rows does not repeat registry writes. Option entrance staggering scales with list length and caps its total start delay below 480ms, while the shared surface morph, staggered reveal, and moving highlight remain. The highlight's high-frequency hover spring settles in 150ms; the animated highlight, rather than a second CSS hover fill, owns the active-row background. FPS gains remain unmeasured without a matched browser/device trace.
 
 
 ## Motion layout measurement gating (5 December 2026)
@@ -1390,6 +1391,11 @@ Touch scrolling inside overflowing Canvas group bodies now coalesces pointer Y u
 - The panel content wrapper participates in nested Motion layout projection, counter-scaling its contents while the expanding shell and panel viewport animate. The original panel content, drag dismissal, RTL layout, reduced-motion behavior, and visual surface are preserved.
 - These are Dashboard-only presentation/runtime scheduling changes. No hardware state, MQTT/WebSocket payload, persistence, automation, or ESP32 behavior changes. FPS improvement remains unverified until a matched mobile browser/WebView trace is captured.
 
+
+## Mobile Dock panel and bar width parity (10 December 2026)
+
+- The floating contextual panel opened from the Modules and Automations Dock items must keep at least the measured border-box width of the bottom Dock bar. This prevents panel content sizing from making the panel appear narrower or visually off-center relative to the navigation bar on mobile.
+- The width is presentation-only; panel selection, navigation, automation state, persistence, hardware commands, and backend contracts are unchanged.
 
 ## Permission status probe scheduling (6 December 2026)
 
