@@ -1,5 +1,10 @@
 <!-- Canonical product history: Dashboard and Native release notes belong here. VERSIONING.md defines policy and automation, not a second changelog. Documentation/CI-only maintenance does not create a product version entry. -->
 
+## Dashboard 1.34.0 — Expanded icon catalog for segments, groups and macros
+
+- Expands the line-icon picker from 158 to 279 icons (121 new `lucide-react` icons) across the existing 8 Persian folders, covering kitchen/food, health/sport, pets, transport, office, garden, cleaning, security and cloud/weather variants with Persian labels and bilingual search keywords. The same expanded catalog is shared by segment, group and macro icon selection through `DashboardIconPicker` without changing persisted icon keys, payloads or store contracts.
+- Expands offline emoji suggestions from 70 to 135 with Persian search hints for air-gapped ESP32 networks. Dashboard-only MINOR release; Native remains 1.9.0 (Android `versionCode` 79233).
+
 ## Dashboard 1.32.4 — Hue-preserving background intensity
 
 - Fixes dark/light background sliders so they adjust the selected color's OKLCH lightness without washing its hue toward gray or replacing it with pure black/white. Keeps relative in-gamut chroma and alpha intact; value 70 remains neutral. Dashboard-only PATCH release; Native remains 1.8.2 (Android `versionCode` 79232).
