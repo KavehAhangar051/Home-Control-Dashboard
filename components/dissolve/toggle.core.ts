@@ -391,6 +391,10 @@ export function createToggle(host: HTMLElement, initial: ToggleProps = {}): Togg
     host.style.transitionDuration = motionEnabled ? "220ms" : "0ms";
     host.style.transitionTimingFunction = "ease-out";
     ditherTrack.canvas.style.visibility = usesDitherTrack ? "visible" : "hidden";
+    ditherTrack.canvas.style.transform =
+      usesDitherTrack && typeof window !== "undefined" && window.getComputedStyle(host).direction === "rtl"
+        ? "scaleX(-1)"
+        : "";
   };
 
   function paint() {

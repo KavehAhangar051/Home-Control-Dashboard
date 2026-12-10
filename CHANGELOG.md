@@ -2,7 +2,7 @@
 
 ## Dashboard 1.38.4 — Choose the Animations switch effect
 
-- Adds three persisted effects for the square switch in “Animations UI”: the thumb breaks into moving grains, the background fills in steps, or the switch uses its standard motion. Only that switch changes; other Dissolve toggles keep their existing appearance. The dashboard motion-off setting still snaps the switch immediately. Dashboard-only PATCH; Native remains 1.10.1.
+- Adds three persisted effects for the square switch in “Animations UI”: the thumb breaks into moving grains, the background fills in steps (mirrored for RTL/LTR), or the switch uses its standard motion. Only that switch changes; other Dissolve toggles keep their existing appearance. Dashboard and system reduced-motion settings snap the switch immediately. Dashboard-only PATCH; Native remains 1.10.1.
 
 ## Dashboard 1.38.3 — Restore ordinary button motion
 
