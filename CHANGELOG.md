@@ -6,6 +6,7 @@
 - Keeps accessibility truthful while muted: hidden routine notifications no longer reach `aria-live`, but errors and action-bearing notifications are still announced, so turning visuals off cannot hide a failure from a screen reader.
 - Shrinks the notification card on phones, which was the oversized element in the app: title 14px → 13px on a single 2-line clamp, message 12px → 11px with a 1-line clamp, padding and gaps tightened, close button 36px → 32px, and the stacked-card overlap 42px → 30px. The desktop card keeps its current metrics.
 - Enforces the rule that animation quality is never traded for frame rate: `resolveAdaptivePerformanceTier` now returns the full design whenever animations are enabled, on every device, and only the explicit "animations off" preference selects the lite tier. The frame-budget sampler still records cadence for diagnostics but can no longer change what is rendered; `tests/animation-fidelity.test.mjs` and `tests/frame-budget.test.mjs` assert that a 100%-dropped-frame session keeps the full tier.
+<<<<<<< HEAD
 - Adds `lib/notifications/policy.ts` with `tests/notification-policy.test.mjs` (7 cases) so visibility, announcement and persisted-value rules are testable without a DOM. Dashboard MINOR series continues as 1.38.10; Native remains 1.10.2.
 
 ## Dashboard 1.38.9 — Normalize condition search once per filter pass
@@ -15,6 +16,9 @@
 ## Dashboard 1.38.8 — Skip unused segment search work
 
 - The Modules segment list now avoids constructing and normalizing each segment's search text when the search field is empty, and only builds it for entries that pass the selected type and group filters. Search behavior and displayed UI remain unchanged. Dashboard-only PATCH; Native remains 1.10.2.
+=======
+- Adds `lib/notifications/policy.ts` with `tests/notification-policy.test.mjs` (7 cases) so visibility, announcement and persisted-value rules are testable without a DOM. Dashboard MINOR series continues as 1.38.8; Native remains 1.10.2.
+>>>>>>> 3694c20 (chore(release): dashboard 1.38.8)
 
 ## Dashboard 1.38.5 — Choose the Animations switch effect
 
