@@ -1,3 +1,10 @@
+## Dashboard 1.41.10 — تقسیم ماژولار موتور صحنه سه‌بعدی فضایی
+
+- فایل `features/iot/components/spatial/spatialSceneEngine.ts` (۱۲۵۱ خط) به ماژول‌های متمرکز تقسیم شد: `spatialSceneEngine.types.ts` (تایپ‌ها و اینترفیس‌ها)، `spatialSceneEngine.constants.ts` (ثابت‌های صفحه‌کلید، سایه و بردارهای هندسی)، `spatialSceneEngine.helpers.ts` (تشخیص WebGL)، `spatialSceneEngine.engine.ts` (کلاس اصلی با حفظ دقیق تمام متدها) و `spatialSceneEngine.ts` به عنوان barrel.
+- رفتار رندر WebGL، OrbitControls، همگام‌سازی CSS3D، raycast و ناوبری کیبورد کاملاً بدون تغییر باقی ماند؛ شمارنده‌های listener (۱۴/۱۴)، `cancelAnimationFrame` (۱/۱) و تمام ۲۵۹ تست پاس می‌شوند.
+- `tsc --noEmit` پاک؛ `biome check --write` بدون خطای جدید؛ API قبلی (`WebGLCapabilityCheck`، `detectWebGLSupport`، `SpatialSceneEngineCallbacks`، `SpatialSceneEngineOptions`، `SpatialSceneEngine`) حفظ شده.
+- Dashboard PATCH؛ Native بدون تغییر (1.10.3).
+
 ## Dashboard 1.41.9 — تفکیک پنل مدیریت کاربران
 
 - پنل بزرگ مدیریت کاربران به هماهنگ‌کننده و اجزای متمرکز فهرست، ساخت حساب، ویرایش مجوز، انتخاب دستگاه و گزارش فعالیت‌ها تقسیم شد.
