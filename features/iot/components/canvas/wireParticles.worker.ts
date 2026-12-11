@@ -136,9 +136,17 @@ function setRunningState(nextRunning: boolean): void {
 }
 
 function rebuildTracks(geometries: Float64Array, dpr: number): WireParticleCanvasMetrics {
-  tracks = wasmEngine
-    ? buildWireParticleTracksWithRust(geometries, wasmEngine)
-    : buildWireParticleTracksFromPackedGeometry(geometries);
+  if (wasmEngine) {
+    try {
+      tracks = buildWireParticleTracksWithRust(geometries, wasmEngine);
+    } catch {
+      // A runtime-specific WASM failure must not disable the worker's JS compute path.
+      wasmEngine = null;
+      tracks = buildWireParticleTracksFromPackedGeometry(geometries);
+    }
+  } else {
+    tracks = buildWireParticleTracksFromPackedGeometry(geometries);
+  }
   const next = getWireParticleCanvasMetrics(tracks, dpr);
   if (!next) throw new Error("Wire particle geometry did not produce valid canvas bounds.");
   metrics = next;
