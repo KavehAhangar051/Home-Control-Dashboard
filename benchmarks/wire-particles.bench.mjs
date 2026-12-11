@@ -88,7 +88,27 @@ export function registerWireParticleBenchmarks(bench) {
     checksum = packWireParticleGeometries(stableGeometries).length;
   });
 
+  bench.add("wire particles: JS rebuild one changed wire", () => {
+    checksum = buildWireParticleTrack(buildGeometry(42)).points.length;
+  });
+
   if (rustCanvasEngine) {
+    bench.add("wire particles: Rust/WASM rebuild one changed wire", () => {
+      const input = packedStableGeometries.subarray(42 * 8, 43 * 8);
+      const outputLength = 25 * 2;
+      const inputPointer = rustCanvasEngine.alloc_f64(input.length);
+      const outputPointer = rustCanvasEngine.alloc_f32(outputLength);
+      try {
+        new Float64Array(rustCanvasEngine.memory.buffer, inputPointer, input.length).set(input);
+        const written = rustCanvasEngine.sample_bezier_tracks(inputPointer, 1, 24, outputPointer);
+        const output = new Float32Array(rustCanvasEngine.memory.buffer, outputPointer, outputLength).slice();
+        checksum = written + output[0] + output[output.length - 1];
+      } finally {
+        rustCanvasEngine.dealloc_f64(inputPointer, input.length);
+        rustCanvasEngine.dealloc_f32(outputPointer, outputLength);
+      }
+    });
+
     bench.add("wire particles: Rust/WASM build tracks (96 active wires)", () => {
       const outputLength = 96 * 25 * 2;
       const inputPointer = rustCanvasEngine.alloc_f64(packedStableGeometries.length);
