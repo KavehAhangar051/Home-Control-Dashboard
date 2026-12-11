@@ -1,8 +1,14 @@
-## Dashboard 1.41.10 — تقسیم ماژولار موتور صحنه سه‌بعدی فضایی
+## Dashboard 1.41.10 — تفکیک سرویس پشتیبان‌گیری
 
-- فایل `features/iot/components/spatial/spatialSceneEngine.ts` (۱۲۵۱ خط) به ماژول‌های متمرکز تقسیم شد: `spatialSceneEngine.types.ts` (تایپ‌ها و اینترفیس‌ها)، `spatialSceneEngine.constants.ts` (ثابت‌های صفحه‌کلید، سایه و بردارهای هندسی)، `spatialSceneEngine.helpers.ts` (تشخیص WebGL)، `spatialSceneEngine.engine.ts` (کلاس اصلی با حفظ دقیق تمام متدها) و `spatialSceneEngine.ts` به عنوان barrel.
-- رفتار رندر WebGL، OrbitControls، همگام‌سازی CSS3D، raycast و ناوبری کیبورد کاملاً بدون تغییر باقی ماند؛ شمارنده‌های listener (۱۴/۱۴)، `cancelAnimationFrame` (۱/۱) و تمام ۲۵۹ تست پاس می‌شوند.
-- `tsc --noEmit` پاک؛ `biome check --write` بدون خطای جدید؛ API قبلی (`WebGLCapabilityCheck`، `detectWebGLSupport`، `SpatialSceneEngineCallbacks`، `SpatialSceneEngineOptions`، `SpatialSceneEngine`) حفظ شده.
+- منطق پشتیبان‌گیری و بازیابی به ماژول‌های متمرکز برای نوع‌ها، تنظیمات، فضای Trellis/Canvas/Spatial و اعتبارسنجی گردش‌کارها تقسیم شد؛ `configBackupService.ts` نمای عمومی قبلی را حفظ می‌کند.
+- قالب `home-control-backup-v4`، سازگاری ورودی با نسخه‌های قبلی، payloadها، مسیر ذخیره‌سازی و رفتار مجوزها بدون تغییر باقی ماندند.
+- Dashboard PATCH؛ Native بدون تغییر (1.10.3).
+
+## Dashboard 1.41.11 — تقسیم ماژولار موتور صحنه سه‌بعدی فضایی
+
+- فایل `features/iot/components/spatial/spatialSceneEngine.ts` (۱۲۵۱ خط) به ماژول‌های متمرکز تقسیم شد: `spatialSceneEngine.types.ts`، `spatialSceneEngine.constants.ts`، `spatialSceneEngine.helpers.ts`، `spatialSceneEngine.engine.ts` و `spatialSceneEngine.ts` به عنوان barrel.
+- رفتار رندر WebGL، OrbitControls، CSS3D، raycast و ناوبری کیبورد بدون تغییر؛ شمارنده‌های listener ۱۴/۱۴، `cancelAnimationFrame` ۱/۱؛ ۲۵۹ تست پاس.
+- `tsc --noEmit` پاک؛ `biome` 0 خطای جدید؛ API قبلی حفظ شده.
 - Dashboard PATCH؛ Native بدون تغییر (1.10.3).
 
 ## Dashboard 1.41.9 — تفکیک پنل مدیریت کاربران
