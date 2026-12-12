@@ -1,3 +1,10 @@
+## Dashboard 1.47.1 — Dana weight fidelity, share previews, and download-page mobile order
+
+- Registers Dana's two real binaries at their actual weights (`Dana-Medium.woff2` as 500, `Dana-ExtraBold.woff2` as 800) instead of declaring a synthetic `400–600` range and a `700–900` range. Requests for 400/500/600 resolve to Medium and 700/800+ to ExtraBold, so the rendered hierarchy is unchanged while `font-synthesis-weight: none` no longer rests on a descriptor the bundle cannot honour; `DESIGN.md` documents the nearest-real-face rule.
+- Routes OpenGraph and Twitter preview images through the GitHub Pages base path (`/Home-Control-Dashboard/icons/pwa-512x512.png` when `GITHUB_PAGES=true`), both in the root layout and on the download page, so shared links render the preview image on the live deployment.
+- Reorders the Android download page on phones only: the interactive phone preview now follows the main download card and precedes the FAQ, while the desktop two-column layout, column widths, and spacing are unchanged.
+- Removes no Android shortcut/widget runtime: the root `DailyIconRuntime` synchronizes native shortcut icons and is unrelated to browser favicons; the deprecated browser-favicon path was already removed (the persisted `"favicon"` kind remains only for backward-compatible snapshots). OTA logic, APK links, and font-selection behavior are untouched.
+
 ## Dashboard 1.47.0 — Unified spacing and proportion system
 
 - Replaces scattered fixed paddings and gaps with one shared scale: `--surface-padding` (`12–14px`) for compact cards, `--surface-padding-lg` (`16–20px`) for main panels and group insets, and `--segment-gap` (`12–14px`) between segment cards, so rhythm is identical from mobile to desktop.

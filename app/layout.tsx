@@ -12,13 +12,18 @@ import "./globals.css"; // Global styles
 const dana = localFont({
   src: [
     {
+      // Dana ships exactly one Medium binary (500). Declaring its real weight
+      // keeps the descriptor honest; requests for 400/500/600 resolve to this
+      // face (no faux synthesis) instead of pretending a 400–600 range exists.
       path: "../public/Fonts/Dana-Medium.woff2",
-      weight: "400 600",
+      weight: "500",
       style: "normal",
     },
     {
+      // The only heavier binary is ExtraBold (800); 700 and 800+ requests
+      // resolve to it, which is what the previous 700–900 range implied.
       path: "../public/Fonts/Dana-ExtraBold.woff2",
-      weight: "700 900",
+      weight: "800",
       style: "normal",
     },
   ],
@@ -59,7 +64,7 @@ const APP_DESCRIPTION =
   "داشبورد مدرن و هوشمند کنترل و پایش دستگاه‌های اینترنت اشیاء مبتنی بر میکروکنترلر ESP32";
 
 const PWA_ICON_URL = `${BASE_PATH}/icons/pwa-512x512.png`;
-const SHARE_IMAGE_URL = "/icons/pwa-512x512.png";
+const SHARE_IMAGE_URL = `${BASE_PATH}/icons/pwa-512x512.png`;
 
 const STRUCTURED_DATA = JSON.stringify({
   "@context": "https://schema.org",
