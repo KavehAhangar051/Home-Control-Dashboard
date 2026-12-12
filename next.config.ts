@@ -55,6 +55,7 @@ export default function buildNextConfig(phase: string): NextConfig {
       useTypeScriptCli: true,
       // Keep external cacheable CSS; inlineCss duplicates the full stylesheet into static-export RSC flight scripts.
       inlineCss: false,
+      // Keep graph-based CSS chunking enabled for every production build; Turbopack is the only supported bundler.
       cssChunking: "graph",
       scrollRestoration: true,
       optimizeServerReact: !isDevServer,

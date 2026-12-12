@@ -1,10 +1,9 @@
 {
   "name": "home-control-dashboard",
-  "version": "1.47.1",
+  "version": "1.47.4",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3000 -H 0.0.0.0",
-    "dev:webpack": "next dev --webpack -p 3000 -H 0.0.0.0",
+    "dev": "next dev --turbopack -p 3000 -H 0.0.0.0",
     "build": "bun run build:canvas-wasm && bun run build:assemblyscript-wasm && NODE_ENV=production next build --turbopack && node scripts/compress-export.mjs",
     "start": "next start -p 3000 -H 0.0.0.0",
     "serve:static": "node scripts/serve-compressed.mjs",
