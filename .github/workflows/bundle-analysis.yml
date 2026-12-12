@@ -12,23 +12,16 @@ permissions:
   contents: read
 
 concurrency:
-  group: bundle-analysis-${{ github.event.workflow_run.head_branch || github.ref }}
+  group: bundle-analysis-${{ github.ref }}-${{ inputs.snapshot || 'before' }}
   cancel-in-progress: true
 
 jobs:
   analyze:
-    if: >-
-      github.event_name != 'workflow_run' ||
-      (
-        github.event.workflow_run.event == 'push' &&
-        github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.head_branch == 'main'
-      )
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     env:
-      BUNDLE_SNAPSHOT: ${{ inputs.snapshot || (contains(github.event.workflow_run.head_commit.message || github.event.head_commit.message || '', '[bundle-after]') && 'after') || 'before' }}
-      TARGET_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      BUNDLE_SNAPSHOT: ${{ inputs.snapshot || 'before' }}
+      TARGET_SHA: ${{ github.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7

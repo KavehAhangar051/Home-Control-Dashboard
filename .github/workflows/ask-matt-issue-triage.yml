@@ -1,11 +1,6 @@
 name: Ask Matt issue triage
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - .github/workflows/ask-matt-issue-triage.yml
   workflow_dispatch:
   issues:
     types:
@@ -34,6 +29,7 @@ jobs:
         )
       }}
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
       - name: Ensure canonical triage labels
         uses: actions/github-script@v9

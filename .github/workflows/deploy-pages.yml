@@ -13,11 +13,6 @@ on:
       - "public/**"
       - "styles/**"
       - "rust/canvas-engine/**"
-      - "tests/**"
-      - "tools/oxlint/**"
-      - ".github/workflows/deploy-pages.yml"
-      - ".oxlintrc.json"
-      - "biome.json"
       - "bun.lock"
       - "components.json"
       - "metadata.json"
@@ -30,10 +25,6 @@ on:
       - "scripts/build-canvas-wasm.mjs"
       - "scripts/build-assemblyscript-wasm.mjs"
       - "scripts/compress-export.mjs"
-      - "scripts/check-format.mjs"
-      - "scripts/validate-version.mjs"
-      - "scripts/validate-release-history.mjs"
-      - "scripts/check-track-version-bump.mjs"
   workflow_dispatch:
     inputs:
       enable_developer_reset:

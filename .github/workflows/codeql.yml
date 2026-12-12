@@ -11,19 +11,12 @@ permissions:
   security-events: write
 
 concurrency:
-  group: codeql-${{ github.event.workflow_run.head_branch || github.ref }}
+  group: codeql-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 jobs:
   analyze:
     name: Analyze (${{ matrix.language }})
-    if: >-
-      github.event_name != 'workflow_run' ||
-      (
-        github.event.workflow_run.event == 'push' &&
-        github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.head_branch == 'main'
-      )
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -37,7 +30,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
@@ -49,7 +42,7 @@ jobs:
         uses: github/codeql-action/analyze@v4
         with:
           category: "/language:${{ matrix.language }}"
-          # This repository is private and Code Scanning upload is not enabled.
+          # SARIF upload is intentionally disabled; reports are retained as downloadable artifacts.
           # Keep the full SARIF output as a downloadable Actions artifact instead.
           output: codeql-results/${{ matrix.language }}
           upload: never
