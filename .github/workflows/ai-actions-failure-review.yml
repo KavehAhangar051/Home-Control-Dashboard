@@ -1,32 +1,13 @@
 name: AI GitHub Actions Failure Review
 
 on:
-  workflow_run:
-    workflows:
-      - "Bundle analysis"
-      - "CodeQL"
-      - "CodSpeed"
-      - "Deploy to GitHub Pages"
-      - "iOS Native Validation"
-      - "Knip audit"
-      - "Publish OTA Bundle"
-      - "Finalize verified OTA draft"
-      - "Recover unpublished Native release"
-      - "Recover unpublished OTA release"
-      - "GitHub Release Retention"
-      - "Request parent synchronization"
-      - "Version policy"
-    branches:
-      - main
-    types:
-      - completed
+  # Optional AI log analysis is manual to avoid an extra runner for every failed workflow.
   workflow_dispatch:
     inputs:
       run_id:
         description: "Failed GitHub Actions run ID to analyze"
         required: true
         type: string
-
 permissions: {}
 
 concurrency:

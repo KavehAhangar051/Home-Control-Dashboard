@@ -1,16 +1,13 @@
 name: Bundle analysis
 
 on:
-  workflow_run:
-    workflows: ["Deploy to GitHub Pages"]
-    types: [completed]
+  # Bundle snapshots are diagnostic and run only when explicitly requested.
   workflow_dispatch:
     inputs:
       snapshot:
         description: "Snapshot name (for example: before or after)"
         required: false
         default: before
-
 permissions:
   contents: read
 

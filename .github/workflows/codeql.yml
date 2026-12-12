@@ -1,21 +1,10 @@
 name: CodeQL
 
 on:
-  workflow_run:
-    workflows: ["Deploy to GitHub Pages"]
-    types: [completed]
-  pull_request:
-    branches:
-      - main
-    paths-ignore:
-      - "docs/**"
-      - "**/*.md"
-      - ".ai-architect/**"
-      - "design-system/**"
+  # Keep periodic security analysis, but do not duplicate it after every Pages build or PR.
   schedule:
     - cron: "17 4 * * 1"
   workflow_dispatch:
-
 permissions:
   contents: read
   actions: read

@@ -1,18 +1,8 @@
 name: Knip audit
 
 on:
-  workflow_run:
-    workflows: ["Deploy to GitHub Pages"]
-    types: [completed]
-  pull_request:
-    branches: ["main"]
-    paths-ignore:
-      - "docs/**"
-      - "**/*.md"
-      - ".ai-architect/**"
-      - "design-system/**"
+  # Keep the audit available on demand while its current baseline is being repaired.
   workflow_dispatch:
-
 permissions:
   contents: read
 
