@@ -5,7 +5,7 @@ on:
     branches: ["main"]
     paths:
       - "benchmarks/**"
-      - "features/**"
+      - "features/iot/**"
       - "lib/**"
       - "rust/**"
       - "public/wasm/**"
@@ -17,7 +17,7 @@ on:
     branches: ["main"]
     paths:
       - "benchmarks/**"
-      - "features/**"
+      - "features/iot/**"
       - "lib/**"
       - "rust/**"
       - "public/wasm/**"

@@ -24,6 +24,15 @@ concurrency:
 
 jobs:
   triage-intake:
+    if: >-
+      ${{
+        github.event_name != 'issue_comment' ||
+        (
+          github.event.issue.pull_request == null &&
+          github.event.comment.user.id == github.event.issue.user.id &&
+          contains(github.event.issue.labels.*.name, 'needs-info')
+        )
+      }}
     runs-on: ubuntu-latest
     steps:
       - name: Ensure canonical triage labels
