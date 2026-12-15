@@ -130,6 +130,8 @@ function CardFooter({
             className={`size-2 rounded-full shrink-0 transition-[background-color,transform,opacity] duration-200 ${dotClass}`}
           />
           <span
+            aria-live={countdown !== null && countdown !== undefined ? "polite" : undefined}
+            aria-atomic="true"
             className={`font-sans font-medium tabular-nums min-w-0 break-words @xs/segment:truncate ${
               isUltraCompact ? "text-[11px]" : "text-xs"
             } ${isPinOn ? "text-text-primary" : "text-text-muted"}`}
