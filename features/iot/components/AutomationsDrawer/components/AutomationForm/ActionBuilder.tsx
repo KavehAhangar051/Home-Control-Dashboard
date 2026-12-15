@@ -34,6 +34,7 @@ export default function ActionBuilder({
   );
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: intentional ARIA group — this is a heading + action-list + add-buttons region, not a single-fieldset form control; the equivalent per-action fieldsets already use explicit <fieldset>
     <div
       role="group"
       aria-labelledby={headingId}
