@@ -1,3 +1,4 @@
+import { useReducedMotion } from "motion/react";
 import { memo } from "react";
 import { GrainToggleEffect } from "@/components/dissolve/toggle";
 import { formatSegmentPinLabel } from "@/features/iot/utils/auxNodeUtils";
@@ -36,10 +37,14 @@ function getStatusText(
     : segment.stateLabels?.inactive?.trim() || "خاموش";
 }
 
-function getStatusDotClass(isPinOn: boolean, mode: "switch" | "push"): string {
+function getStatusDotClass(
+  isPinOn: boolean,
+  mode: "switch" | "push",
+  animationsEnabled: boolean,
+): string {
   if (!isPinOn) return "bg-text-muted opacity-45";
 
-  return mode === "push" ? "bg-accent3 animate-ping" : "bg-success";
+  return mode === "push" ? `bg-accent3${animationsEnabled ? " animate-ping" : ""}` : "bg-success";
 }
 
 function PushModeBadge({ isPinOn, isSmallTrack }: { isPinOn: boolean; isSmallTrack: boolean }) {
@@ -92,11 +97,13 @@ function CardFooter({
   isUltraCompact = false,
   hasExternalHeader = false,
 }: CardFooterProps) {
+  const systemReduced = useReducedMotion();
+  const shouldAnimate = animationsEnabled && systemReduced !== true;
   const autoOffValue = segment.auto_off || 0;
   const isSmallTrack = isCompact || isUltraCompact;
   const showSegmentSettingsMenus = usePreferencesStore((state) => state.showSegmentSettingsMenus);
   const statusText = getStatusText(segment, isPinOn, mode, countdown);
-  const dotClass = getStatusDotClass(isPinOn, mode);
+  const dotClass = getStatusDotClass(isPinOn, mode, shouldAnimate);
   const isFlashing = useIsSegmentFlashing(segment.id) && isLightingOutputSegment(segment);
 
   const showAutoOffBadge =
@@ -165,7 +172,7 @@ function CardFooter({
           <SwitchModeTrack
             isPinOn={isPinOn}
             isSmallTrack={isSmallTrack}
-            animationsEnabled={animationsEnabled}
+            animationsEnabled={shouldAnimate}
           />
         )}
       </span>

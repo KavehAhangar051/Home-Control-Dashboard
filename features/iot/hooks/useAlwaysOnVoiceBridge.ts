@@ -191,6 +191,7 @@ export function useAlwaysOnVoiceBridge(): void {
 
       const { voiceCommands, macros, segments, compositeDevices, showToast } =
         useIoTStore.getState();
+
       const bridgeUser = getActiveAuthUserSnapshot();
 
       if (!bridgeUser || !canBridgeUserUseVoice(bridgeUser)) return;
@@ -378,7 +379,7 @@ export function useAlwaysOnVoiceBridge(): void {
             useIoTStore
               .getState()
               .showToast(
-                "برای شنیدن در پس‌زمینه، از تنظیمات دستورات صوتی اجازهٔ میکروفون را بدهید.",
+                "برای شنیدن در پس‌زمینه، از تنظیمات دستورات صوتی اجازهٔ میکروفون را بده.",
                 "info",
               );
           }

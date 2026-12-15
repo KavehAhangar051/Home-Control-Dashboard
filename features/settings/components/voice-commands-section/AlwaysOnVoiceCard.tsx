@@ -61,9 +61,11 @@ export function AlwaysOnVoiceCard({ hasActiveModel, usingSherpa }: AlwaysOnVoice
   const voskGrammarBiasEnabled = usePreferencesStore((s) => s.voskGrammarBiasEnabled);
   const alwaysOnWakeWordEnabled = usePreferencesStore((s) => s.alwaysOnWakeWordEnabled);
   const alwaysOnWakeWord = usePreferencesStore((s) => s.alwaysOnWakeWord);
+
   const alwaysOnWakeFeedbackEnabled = usePreferencesStore(
     (s) => s.alwaysOnWakeFeedbackEnabled ?? true,
   );
+
   const alwaysOnSensitivity = usePreferencesStore((s) => s.alwaysOnSensitivity);
   const alwaysOnFeedbackNotification = usePreferencesStore((s) => s.alwaysOnFeedbackNotification);
 
@@ -164,7 +166,7 @@ export function AlwaysOnVoiceCard({ hasActiveModel, usingSherpa }: AlwaysOnVoice
     if (toggling) return;
 
     if (!hasActiveModel && nextEnabled) {
-      showToast("برای گوش دادن همیشگی، ابتدا یک مدل محلی نصب و فعال کنید.", "error");
+      showToast("برای گوش دادن همیشگی، ابتدا یک مدل محلی نصب و فعال کن.", "error");
 
       return;
     }
@@ -175,6 +177,7 @@ export function AlwaysOnVoiceCard({ hasActiveModel, usingSherpa }: AlwaysOnVoice
     try {
       if (nextEnabled) {
         const config = buildCurrentAlwaysOnConfig();
+
         const [result] = await Promise.all([
           startAndroidAlwaysOnVoice(config),
           prewarmKotlinVoiceGrammar({
@@ -397,7 +400,7 @@ export function AlwaysOnVoiceCard({ hasActiveModel, usingSherpa }: AlwaysOnVoice
                     <span className="min-w-0 break-words">تقویت تشخیص فرمان</span>
                   </span>
                   <span className="block break-words text-xs leading-5 text-text-secondary">
-                    مدل روی نام تجهیزات و فرمان‌های شما تمرکز می‌کند.
+                    مدل روی نام تجهیزات و فرمان‌هایی که استفاده می‌کنی تمرکز می‌کند.
                   </span>
                 </div>
                 <GrainToggleEffect
@@ -598,7 +601,7 @@ export function AlwaysOnVoiceCard({ hasActiveModel, usingSherpa }: AlwaysOnVoice
                 </Select>
                 {keepListening && (
                   <p className="text-xs leading-5 text-text-secondary">
-                    قبل از بستن، به برد در شبکهٔ محلی وصل شوید. فقط فرمان‌های دقیق روشن و خاموش و
+                    قبل از بستن، به برد در شبکهٔ محلی وصل شو. فقط فرمان‌های دقیق روشن و خاموش و
                     ماکروهای ساده تا پایان نشست ارسال می‌شوند. فرمان ناموفق برای بعد ذخیره نمی‌شود.
                   </p>
                 )}

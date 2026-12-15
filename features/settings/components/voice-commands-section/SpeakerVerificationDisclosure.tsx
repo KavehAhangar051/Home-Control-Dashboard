@@ -35,6 +35,7 @@ const MODE_LABELS: Record<SpeakerVerificationMode, string> = {
 
 function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "";
+
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} مگابایت`;
 
   return `${Math.round(bytes / 1024)} کیلوبایت`;
@@ -83,6 +84,7 @@ export function SpeakerVerificationDisclosure() {
 
   const handleModeChange = async (value: string) => {
     if (value !== "smart" && value !== "low" && value !== "balanced" && value !== "high") return;
+
     if (busy) return;
     setBusy(true);
 
@@ -91,7 +93,10 @@ export function SpeakerVerificationDisclosure() {
       setState(updated);
       triggerHaptic("toggleOn");
     } catch (error) {
-      showToast(error instanceof Error ? error.message : "تغییر حالت تطبیق صدا ناموفق بود.", "error");
+      showToast(
+        error instanceof Error ? error.message : "تغییر حالت تطبیق صدا ناموفق بود.",
+        "error",
+      );
     } finally {
       setBusy(false);
     }
@@ -103,6 +108,7 @@ export function SpeakerVerificationDisclosure() {
 
     try {
       const updated = await pickSpeakerVerificationModel();
+
       if (updated) {
         setState(updated);
         showToast("مدل تشخیص هویت گوینده نصب شد.", "success");
@@ -132,6 +138,7 @@ export function SpeakerVerificationDisclosure() {
 
   const handleCreateProfile = async () => {
     const trimmed = newProfileName.trim();
+
     if (!trimmed || busy) return;
     setBusy(true);
 
@@ -173,7 +180,7 @@ export function SpeakerVerificationDisclosure() {
     try {
       const updated = await resetSpeakerProfile(profileId);
       setState(updated);
-      showToast("نمونه‌های قبلی پروفایل پاک شدند؛ دوباره ضبط کنید.", "success");
+      showToast("نمونه‌های قبلی پروفایل پاک شدند؛ دوباره ضبط کن.", "success");
     } catch (error) {
       showToast(error instanceof Error ? error.message : "بازنشانی پروفایل ناموفق بود.", "error");
     } finally {
@@ -280,8 +287,8 @@ export function SpeakerVerificationDisclosure() {
                 </>
               ) : (
                 <>
-                  نصب‌نشده · فایل مدل <bdi dir="ltr">ONNX</bdi> (مانند{" "}
-                  <bdi dir="ltr">wespeaker</bdi> یا <bdi dir="ltr">3dspeaker</bdi>) را وارد کنید.
+                  نصب‌نشده · فایل مدل <bdi dir="ltr">ONNX</bdi> (مانند <bdi dir="ltr">wespeaker</bdi>{" "}
+                  یا <bdi dir="ltr">3dspeaker</bdi>) را وارد کن.
                 </>
               )}
             </p>
@@ -311,7 +318,7 @@ export function SpeakerVerificationDisclosure() {
           <div className="space-y-0.5">
             <p className="text-xs font-semibold text-text-primary">پروفایل‌های صوتی مجاز</p>
             <p className="text-xs leading-5 text-text-secondary">
-              برای هر نفر ۲ تا ۳ نمونه (یک بار نزدیک و یک بار از فاصلهٔ معمول اتاق) ضبط کنید.
+              برای هر نفر ۲ تا ۳ نمونه (یک بار نزدیک و یک بار از فاصلهٔ معمول اتاق) ضبط کن.
             </p>
           </div>
 
@@ -338,7 +345,7 @@ export function SpeakerVerificationDisclosure() {
 
           {enrollingId && (
             <p role="status" className="text-xs font-medium text-accent3">
-              در حال گوش دادن… یک جمله کوتاه مثل «هی خانه چراغ را روشن کن» بگویید.
+              در حال گوش دادن… یک جملهٔ کوتاه مثل «هی خانه چراغ را روشن کن» بگو.
             </p>
           )}
 
@@ -358,7 +365,7 @@ export function SpeakerVerificationDisclosure() {
                     <span className="block text-xs text-text-secondary">
                       {profile.ready
                         ? `${profile.sampleCount.toLocaleString("fa-IR")} از ۵ نمونه صوتی ثبت شده`
-                        : "بدون نمونه صوتی · دکمه ضبط را بزنید"}
+                        : "بدون نمونهٔ صوتی · دکمهٔ ضبط را بزن"}
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
