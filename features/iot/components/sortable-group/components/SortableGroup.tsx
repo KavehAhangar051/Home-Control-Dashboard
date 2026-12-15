@@ -1,10 +1,9 @@
 "use client";
 
 import { useSortable } from "@dnd-kit/react/sortable";
-import { useReducedMotion } from "motion/react";
 import React, { useCallback } from "react";
-import { useDashboardReducedMotion } from "@/components/motion/use-dashboard-reduced-motion";
 import { DEFAULT_DUST_OPTIONS, useDissolve } from "@/components/dissolve/dust";
+import { useDashboardReducedMotion } from "@/components/motion/use-dashboard-reduced-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { getSegmentGridLayout } from "../../workspace/core/gridUtils";
 import type { SortableGroupProps } from "../core/types";
@@ -47,11 +46,10 @@ function SortableGroup({
   children,
   isOverlayItem,
 }: SortableGroupProps) {
-  const { ref: dissolveRef, dissolving, dissolve } = useDissolve<HTMLDivElement>();
+  const { ref: dissolveRef, dissolving, dissolve } = useDissolve<HTMLElement>();
   const sortableData = React.useMemo(() => ({ group: id }), [id]);
   const dashboardReducedMotion = useDashboardReducedMotion();
-  const systemReducedMotion = useReducedMotion();
-  const reduceMotion = dashboardReducedMotion || systemReducedMotion;
+  const reduceMotion = dashboardReducedMotion;
 
   const {
     ref: sortableRef,
@@ -69,7 +67,7 @@ function SortableGroup({
   });
 
   const setGroupRef = useCallback(
-    (node: HTMLDivElement | null) => {
+    (node: HTMLElement | null) => {
       sortableRef(node);
       dissolveRef.current = node;
     },
@@ -104,10 +102,9 @@ function SortableGroup({
   );
 
   return (
-    <div
+    <section
       ref={setGroupRef}
       style={style}
-      role="region"
       aria-label={`گروه ${id}، ${segmentCount} قطعه`}
       className="@container/group relative group/group-card w-full min-w-0 flex flex-col bezel-shell"
     >
@@ -128,7 +125,7 @@ function SortableGroup({
           <GroupGrid style={contentStyle}>{children}</GroupGrid>
         </CardContent>
       </Card>
-    </div>
+    </section>
   );
 }
 
