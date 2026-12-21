@@ -52,7 +52,7 @@
     "@animate-ui/react": "^2.4.3",
     "@babel/runtime": "^7.29.17",
     "@base-ui/react": "^1.4.1",
-    "@capacitor-community/bluetooth-le": "8.4.0",
+    "@capacitor-community/bluetooth-le": "9.0.0",
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.6.3",
     "@capgo/capacitor-updater": "8.54.3",

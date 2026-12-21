@@ -8,7 +8,7 @@
         "@animate-ui/react": "^2.4.3",
         "@babel/runtime": "^7.29.17",
         "@base-ui/react": "^1.4.1",
-        "@capacitor-community/bluetooth-le": "8.4.0",
+        "@capacitor-community/bluetooth-le": "9.0.0",
         "@capacitor/app": "8.1.2",
         "@capacitor/core": "8.6.3",
         "@capgo/capacitor-updater": "8.54.3",
@@ -95,7 +95,7 @@
 
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.6.10", "", { "os": "win32", "cpu": "x64" }, "sha512-JxmB7xWbMJxYhuEh/3E3GuVyp0aU1Yzw2RZDF6IstobKAlpXvh3FjBx1F6g66sETvqPuBzE6l2CNGWdptIILPA=="],
 
-    "@capacitor-community/bluetooth-le": ["@capacitor-community/bluetooth-le@8.4.0", "", { "dependencies": { "@types/web-bluetooth": "^0.0.20" }, "peerDependencies": { "@capacitor/core": ">=8.0.0" } }, "sha512-3LL3BlEdPsImgL+Ttmr4meZ5rNwjPZsdhaebhQJ1xzqsQURoD7OrW/LGuEvwgyhxqaT+ogIQMpkH7VU3ivBeLg=="],
+    "@capacitor-community/bluetooth-le": ["@capacitor-community/bluetooth-le@9.0.0", "", { "dependencies": { "@types/web-bluetooth": "^0.0.20" }, "peerDependencies": { "@capacitor/core": ">=9.0.0" } }, "sha512-H6pXRjC3GOeWYT/v32ioBNAHrNTtFOed0J5vBoetFHbubXMh/knV89MoZScxgHk6/ClcmqhKllYh8aYRDiZXcg=="],
 
     "@capacitor/app": ["@capacitor/app@8.1.2", "", { "peerDependencies": { "@capacitor/core": ">=8.0.0" } }, "sha512-uKBlsrXH0IdvUn69e/KKYbZ32A06pcrUdG8LWuZ/6y33YMXZXLEEdNSwl+jKS/SrsTWqnePs8EqSWaiQM3mUGA=="],
 
