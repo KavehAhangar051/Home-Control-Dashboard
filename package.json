@@ -18,7 +18,7 @@
     "echarts": "^5.6.0",
     "lucide-react": "latest",
     "motion": "latest",
-    "next": "16.4.6",
+    "next": "16.5.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "sonner": "latest",
