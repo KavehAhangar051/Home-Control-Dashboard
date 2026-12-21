@@ -32,3 +32,16 @@ export function filterVisibleMacros(
     return true;
   });
 }
+
+
+/** Group-assigned macros are launched from their group card, not the footer. */
+export function filterFooterMacros(
+  macros: readonly Macro[],
+  rbac?: {
+    bridgeUser: BridgeAuthUserSnapshot | null;
+    segments: readonly Segment[];
+    compositeDevices: readonly CompositeDevice[];
+  },
+): Macro[] {
+  return filterVisibleMacros(macros, rbac).filter((macro) => !macro.group?.trim());
+}

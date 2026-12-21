@@ -8,6 +8,7 @@ import { DeleteButton } from "@/components/ui/delete-button";
 import { Edit2, Info } from "@/components/ui/hugeicons-groups/controls";
 import { Plus } from "@/components/ui/hugeicons-groups/shell";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { MacroGlyph } from "@/features/dashboard";
 import {
   clampPwmResolution,
@@ -32,15 +33,31 @@ export default function MacrosSection() {
   const macros = useIoTStore((state) => state.macros);
   const setMacros = useIoTStore((state) => state.setMacros);
   const segments = useIoTStore((state) => state.segments);
+  const groupsOrder = useIoTStore((state) => state.groupsOrder);
+  const setGroupsOrder = useIoTStore((state) => state.setGroupsOrder);
   const pinsPwmResolution = useIoTStore((state) => state.pinsPwmResolution);
   const showToast = useIoTStore((state) => state.showToast);
 
   const outputs = segments.filter((segment) => isControllableMacroOutput(segment));
 
+  const groupOptions = Array.from(
+    new Set([
+      ...groupsOrder,
+      ...segments.flatMap((segment) => [segment.group, ...(segment.extraGroups ?? [])]),
+      ...macros.map((macro) => macro.group).filter((value): value is string => Boolean(value)),
+    ]),
+  )
+    .map((value) => value.trim())
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b, "fa"));
+
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formError, setFormError] = useState("");
   const [title, setTitle] = useState("");
   const [icon, setIcon] = useState("");
+  const [group, setGroup] = useState("");
+  const [isCreatingGroup, setIsCreatingGroup] = useState(false);
+  const [newGroupName, setNewGroupName] = useState("");
   const [actions, setActions] = useState<DraftMacroAction[]>([]);
   const [actionOrderAnnouncement, setActionOrderAnnouncement] = useState("");
 
@@ -49,6 +66,9 @@ export default function MacrosSection() {
     setFormError("");
     setTitle("");
     setIcon("");
+    setGroup("");
+    setIsCreatingGroup(false);
+    setNewGroupName("");
     setActions([]);
     setActionOrderAnnouncement("");
   };
@@ -58,6 +78,9 @@ export default function MacrosSection() {
     setFormError("");
     setTitle("");
     setIcon("");
+    setGroup(groupOptions[0] ?? "");
+    setIsCreatingGroup(false);
+    setNewGroupName("");
     setActions([]);
     setActionOrderAnnouncement("");
   };
@@ -67,6 +90,7 @@ export default function MacrosSection() {
     setFormError("");
     setTitle(macro.title);
     setIcon(macro.icon ?? "");
+    setGroup(macro.group ?? "");
     setActions(macro.actions.map((action) => ({ ...action, draftId: crypto.randomUUID() })));
     setActionOrderAnnouncement("");
   };
@@ -151,6 +175,34 @@ export default function MacrosSection() {
     setActionOrderAnnouncement(`عملیات ${currentIndex + 1} به جایگاه ${nextIndex + 1} منتقل شد.`);
   };
 
+  const createMacroGroup = () => {
+    const name = newGroupName.trim();
+
+    if (!name) {
+      setFormError("نام گروه را وارد کن.");
+
+      return;
+    }
+
+    const existingGroup = groupOptions.find(
+      (option) => option.localeCompare(name, "fa", { sensitivity: "base" }) === 0,
+    );
+
+    if (existingGroup) {
+      setGroupsOrder((current) =>
+        current.includes(existingGroup) ? current : [...current, existingGroup],
+      );
+      setGroup(existingGroup);
+    } else {
+      setGroupsOrder((current) => [...current, name]);
+      setGroup(name);
+    }
+
+    setNewGroupName("");
+    setIsCreatingGroup(false);
+    setFormError("");
+  };
+
   const saveMacro = () => {
     const cleanActions: MacroAction[] = actions.map(({ draftId: _draftId, ...action }) => action);
     const validationError = validateMacroDraft(title, cleanActions, segments);
@@ -169,6 +221,8 @@ export default function MacrosSection() {
     };
 
     if (icon.trim()) macroDraft.icon = icon.trim();
+
+    if (group.trim()) macroDraft.group = group.trim();
 
     const macro = normalizeMacroRecord(macroDraft);
 
@@ -285,6 +339,92 @@ export default function MacrosSection() {
                   allowCustomText
                   inputId="custom-macro-icon"
                 />
+                <div className="space-y-1.5">
+                  <label htmlFor="custom-macro-group" className="block text-xs font-semibold leading-snug text-text-primary">
+                    نمایش در گروه
+                  </label>
+                  <Select
+                    id="custom-macro-group"
+                    dir="rtl"
+                    value={group}
+                    onChange={(event) => setGroup(event.target.value)}
+                    className="min-h-10 w-full min-w-0 rounded-xl"
+                  >
+                    <option value="">فقط از فوتر / منوی سفارشی</option>
+                    {groupOptions.map((groupName) => (
+                      <option key={groupName} value={groupName}>{groupName}</option>
+                    ))}
+                  </Select>
+                  {isCreatingGroup ? (
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <label htmlFor="custom-macro-new-group" className="sr-only">
+                          نام گروه جدید
+                        </label>
+                        <Input
+                          id="custom-macro-new-group"
+                          value={newGroupName}
+                          maxLength={40}
+                          autoFocus
+                          onChange={(event) => {
+                            setNewGroupName(event.target.value);
+
+                            if (formError) setFormError("");
+                          }}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter") {
+                              event.preventDefault();
+                              createMacroGroup();
+                            }
+                          }}
+                          placeholder="مثال: سناریوها"
+                          className="min-h-10 w-full min-w-0 text-base sm:text-sm"
+                        />
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="accent"
+                          onClick={createMacroGroup}
+                          className="min-h-10 flex-1 sm:flex-none"
+                        >
+                          افزودن گروه
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => {
+                            setIsCreatingGroup(false);
+                            setNewGroupName("");
+                            setFormError("");
+                          }}
+                          className="min-h-10"
+                        >
+                          انصراف
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setFormError("");
+                        setIsCreatingGroup(true);
+                      }}
+                      className="min-h-9 w-full justify-center text-xs"
+                    >
+                      <Plus className="size-3.5" aria-hidden="true" />
+                      ساخت گروه جدید
+                    </Button>
+                  )}
+                  <p className="text-[11px] leading-5 text-text-muted">
+                    با انتخاب یا ساخت گروه، دکمه کنار سگمنت‌های همان گروه نمایش داده می‌شود و از فوتر حذف خواهد شد.
+                  </p>
+                </div>
               </div>
 
               <div className="space-y-3 border-t border-border-color/80 pt-4">

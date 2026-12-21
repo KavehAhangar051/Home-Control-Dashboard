@@ -1,4 +1,4 @@
-import type { Segment } from "@/features/iot/hooks/store/types";
+import type { Macro, Segment } from "@/features/iot/hooks/store/types";
 import { getSegmentGroups } from "@/features/iot/utils/hwModuleUtils";
 import type {
   CanvasNodeRect,
@@ -37,6 +37,10 @@ export function canvasGroupNodeId(groupName: string): string {
 
 export function canvasSegmentNodeId(segmentId: string): string {
   return `segment:${segmentId}`;
+}
+
+export function canvasMacroNodeId(macroId: string): string {
+  return `macro:${macroId}`;
 }
 
 export function clampCanvasZoom(zoom: number): number {
@@ -379,10 +383,12 @@ function buildDefaultGroupContainerNodes(
 function buildDefaultFreeSegmentNodes(
   segments: Segment[],
   tier: CanvasViewportTier,
+  macros: Macro[] = [],
 ): CanvasNodeRectMap {
   const nodes: CanvasNodeRectMap = {};
   let zCursor = 1;
 
+  const totalItems = segments.length + macros.length;
   const cols =
     tier === "mobile"
       ? 2
@@ -395,18 +401,22 @@ function buildDefaultFreeSegmentNodes(
   const gap = tier === "mobile" ? 16 : tier === "tablet" ? 24 : 32;
   const origin = tier === "mobile" ? 32 : 48;
 
-  for (let i = 0; i < segments.length; i++) {
-    const seg = segments[i];
+  for (let i = 0; i < totalItems; i++) {
     const col = i % cols;
     const row = Math.floor(i / cols);
-
-    nodes[canvasSegmentNodeId(seg.id)] = {
+    const rect = {
       x: snapCanvasCoordinate(origin + col * (cardWidth + gap), true),
       y: snapCanvasCoordinate(origin + row * (cardHeight + gap), true),
       width: cardWidth,
       height: cardHeight,
       zIndex: zCursor++,
     };
+
+    if (i < segments.length) {
+      nodes[canvasSegmentNodeId(segments[i].id)] = rect;
+    } else {
+      nodes[canvasMacroNodeId(macros[i - segments.length].id)] = rect;
+    }
   }
 
   return nodes;
@@ -422,11 +432,12 @@ export function buildDefaultCanvasNodes(
   groupsOrder: string[],
   segments: Segment[],
   isMobileOrTier: boolean | CanvasViewportTier = false,
+  macros: Macro[] = [],
 ): Record<string, CanvasNodeRect> {
   const tier = normalizeViewportTier(isMobileOrTier);
 
   if (subMode === "segments") {
-    return buildDefaultFreeSegmentNodes(segments, tier);
+    return buildDefaultFreeSegmentNodes(segments, tier, macros);
   }
 
   const segmentsByGroup = groupSegmentsByGroupName(groupsOrder, segments);

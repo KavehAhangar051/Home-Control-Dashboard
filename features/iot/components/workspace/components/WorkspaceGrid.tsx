@@ -7,6 +7,9 @@ import {
 } from "@/features/iot/hooks/store/segmentSelectors";
 import { useBridgeAuthUser } from "@/features/iot/hooks/useBridgeAuthUser";
 import { useIoTStore } from "@/features/iot/hooks/useIoTStore";
+import { getMacrosForGroup } from "@/features/iot/utils/macroGroupUtils";
+import type { Macro } from "@/features/iot/hooks/store/types";
+import MacroWorkspaceCard from "./MacroWorkspaceCard";
 import CompositeDeviceCard from "../../composite-devices/CompositeDeviceCard";
 import SortableGroup from "../../sortable-group";
 import SortableSegmentCard from "../../sortable-segment-card";
@@ -62,6 +65,8 @@ interface ConnectedGroupProps {
   groupsCols: number;
   isMobilePortrait: boolean;
   segmentProps: SharedSegmentHandlers;
+  workspaceMacros: Macro[];
+  handleExecuteMacro?: (macro: Macro) => void;
 }
 
 const ConnectedGroup = React.memo((props: ConnectedGroupProps) => {
@@ -77,6 +82,8 @@ const ConnectedGroup = React.memo((props: ConnectedGroupProps) => {
     groupsCols,
     isMobilePortrait,
     segmentProps,
+    workspaceMacros,
+    handleExecuteMacro,
   } = props;
 
   const bridgeUser = useBridgeAuthUser();
@@ -93,7 +100,13 @@ const ConnectedGroup = React.memo((props: ConnectedGroupProps) => {
 
   const segmentIds = useIoTStore(segmentIdsSelector);
   const compositeDevices = useIoTStore(compositeDevicesSelector);
-  const totalVisibleCards = compositeDevices.length + segmentIds.length;
+
+  const groupMacros = React.useMemo(
+    () => getMacrosForGroup(workspaceMacros, groupName),
+    [groupName, workspaceMacros],
+  );
+
+  const totalVisibleCards = compositeDevices.length + segmentIds.length + groupMacros.length;
 
   const effectiveGroupsCols = getEffectiveGroupsCols(
     groupIndex,
@@ -143,6 +156,9 @@ const ConnectedGroup = React.memo((props: ConnectedGroupProps) => {
             isMobilePortrait={isMobilePortrait}
           />
         ))}
+        {groupMacros.map((macro) => (
+          <MacroWorkspaceCard key={macro.id} macro={macro} onExecute={handleExecuteMacro} />
+        ))}
       </SortableGroup>
     </div>
   );
@@ -171,6 +187,8 @@ export default function WorkspaceGrid({
   handleUpdateSegmentAutoOff,
   handleUpdateSegmentRule,
   handleSetupPlaceholder,
+  workspaceMacros = [],
+  handleExecuteMacro,
 }: WorkspaceGridProps) {
   const { isMobilePortrait, filteredGroupsOrder, groupsCols } = useWorkspaceGrid({
     groupsOrder,
@@ -216,6 +234,8 @@ export default function WorkspaceGrid({
             groupsCols={groupsCols}
             isMobilePortrait={isMobilePortrait}
             segmentProps={segmentProps}
+            workspaceMacros={workspaceMacros}
+            handleExecuteMacro={handleExecuteMacro}
           />
         </LayoutGroup>
       ))}
