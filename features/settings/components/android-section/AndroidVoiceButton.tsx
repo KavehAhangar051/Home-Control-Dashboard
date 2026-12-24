@@ -228,7 +228,7 @@ export default function AndroidVoiceButton({
         aria-label={ariaLabel}
         aria-pressed={recording}
         className={cn(
-          "relative flex h-9 select-none items-center rounded-lg border text-sm transition-colors duration-150 ease-[var(--ease-out)] motion-safe:active:not-disabled:scale-[0.98] focus-visible:ring-offset-sidebar-bg disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-opacity",
+          "relative flex h-9 select-none items-center rounded-lg border text-sm transition-colors duration-150 ease-[var(--ease-out)] motion-safe:active:not-disabled:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent3 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar-bg disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-opacity",
           collapsed ? "w-9 justify-center px-0" : "w-full justify-between gap-2.5 px-2.5",
           isActive
             ? "border-accent3/45 bg-accent3-transparent font-medium text-accent3"
