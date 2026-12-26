@@ -111,7 +111,10 @@ describe("TinyASR live bridge contract", () => {
     const bridge = read(BRIDGE);
 
     assert.match(bridge, /liveDispatchOptIn: true/);
-    assert.match(bridge, /readStoredPref\(LIVE_DISPATCH_OPT_IN_KEY, true\)/);
+    // Live dispatch is locked on: the stored opt-out is healed on load and the
+    // setter can never write false.
+    assert.match(bridge, /writeStoredPref\(LIVE_DISPATCH_OPT_IN_KEY, true\)/);
+    assert.match(bridge, /if \(!enabled\) \{\s*return;/);
     assert.match(bridge, /requireConfirmationForClasses: \[\]/);
     assert.match(bridge, /proposal\.commandText \|\| proposal\.finalTranscript/);
   });

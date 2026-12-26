@@ -29,7 +29,6 @@ import { Select } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   setVoiceFeedbackEnabled,
-  setVoiceLiveDispatchOptIn,
   useVoiceLivePrefs,
   voiceSafetyReasonLabel,
 } from "@/features/iot/public/useTinyAsrLiveBridge";
@@ -76,6 +75,9 @@ import { formatPersianNumber } from "@/lib/localeFormat";
 type PresetId = "AUTO" | "FASTEST" | "BALANCED" | "LOW_POWER";
 
 const QUICK_WAKE_PHRASES = ["هی خانه", "سلام خانه", "سلام دستیار"];
+
+/** Live dispatch is locked on, so the disabled switch never needs a handler. */
+function noopLiveDispatchLock(): void {}
 
 const PRESET_OPTIONS: Array<{ id: PresetId; label: string; description: string }> = [
   { id: "AUTO", label: "خودکار", description: "بر اساس گوشی تو انتخاب می‌شود" },
@@ -258,7 +260,6 @@ export function VoiceCommandsAndroidSection() {
   const [selectedModelId, setSelectedModelId] = useState<string | null>(null);
   const [shortPhraseWarning, setShortPhraseWarning] = useState(false);
   const [formInitialized, setFormInitialized] = useState(false);
-  const [pendingLiveConfirm, setPendingLiveConfirm] = useState(false);
   const voiceLivePrefs = useVoiceLivePrefs();
   const diagnostics = useVoiceDiagnostics();
   const baselineSummary = summarizeVoiceBaseline(diagnostics.baseline);
@@ -425,17 +426,6 @@ export function VoiceCommandsAndroidSection() {
     } catch {
       // Clipboard is best-effort.
     }
-  };
-
-  const handleToggleLiveDispatch = (checked: boolean) => {
-    if (checked) {
-      setPendingLiveConfirm(true);
-
-      return;
-    }
-
-    setVoiceLiveDispatchOptIn(false);
-    setPendingLiveConfirm(false);
   };
 
   const handleToggleAlwaysOn = async () => {
@@ -1032,53 +1022,16 @@ export function VoiceCommandsAndroidSection() {
 
         <SettingsSwitchRow
           label="اجرای واقعی فرمان‌ها"
-          description={
-            voiceLivePrefs.liveDispatchOptIn
-              ? "فرمان‌های مجاز واقعاً روی دستگاه‌ها اجرا می‌شوند."
-              : "فرمان‌ها فقط تمرین می‌شوند و چیزی اجرا نمی‌شود."
-          }
-          pressed={voiceLivePrefs.liveDispatchOptIn}
-          onPressedChange={handleToggleLiveDispatch}
+          description="همیشه روشن است و خاموش نمی‌شود."
+          pressed
+          onPressedChange={noopLiveDispatchLock}
           icon={ShieldCheck}
+          disabled
         />
 
-        {voiceLivePrefs.liveDispatchOptIn && (
-          <UpdateNotice tone="warning">
-            فرمان‌ها واقعاً روی دستگاه‌های خانه اجرا می‌شوند. فقط وقتی روشنش کن که همهٔ اهل خانه
-            بدانند.
-          </UpdateNotice>
-        )}
-
-        {pendingLiveConfirm && !voiceLivePrefs.liveDispatchOptIn && (
-          <div className="space-y-2">
-            <UpdateNotice tone="warning">
-              اجرای واقعی روشن شود؟ فرمان‌های مجاز روی دستگاه‌های خانه اجرا می‌شوند.
-            </UpdateNotice>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="accent"
-                size="sm"
-                className="min-h-11 flex-1 @sm/settings-card:flex-none"
-                onClick={() => {
-                  setVoiceLiveDispatchOptIn(true);
-                  setPendingLiveConfirm(false);
-                }}
-              >
-                روشن کن
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="min-h-11 flex-1 @sm/settings-card:flex-none"
-                onClick={() => setPendingLiveConfirm(false)}
-              >
-                انصراف
-              </Button>
-            </div>
-          </div>
-        )}
+        <UpdateNotice tone="warning">
+          فرمان‌ها روی دستگاه‌های واقعی خانه اجرا می‌شوند و این گزینه خاموش نمی‌شود.
+        </UpdateNotice>
       </section>
 
       <div
