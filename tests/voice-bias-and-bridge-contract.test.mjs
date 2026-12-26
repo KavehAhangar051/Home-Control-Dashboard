@@ -176,7 +176,7 @@ describe("Android voice quick button mounting", () => {
     assert.match(section, /status\?\.modelsReady === true/);
     assert.match(section, /status\?\.modelsLoading === true/);
     assert.match(section, /status\?\.vadChunksSkipped \?\? 0/);
-    assert.match(section, /تکه‌های سکوت ردشده توسط VAD/);
+    assert.match(section, /سکوت‌ها را نادیده گرفتم/);
   });
 
   it("mounts the live bridge host only on Android with voice permission", () => {

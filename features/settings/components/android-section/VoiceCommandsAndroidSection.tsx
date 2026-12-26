@@ -103,7 +103,7 @@ interface StateMeta {
 
 const STATE_META = {
   STOPPED: {
-    label: "متوقف",
+    label: "خاموش",
     badgeClass: "border-border-color bg-bg-main text-text-secondary",
     active: false,
   },
@@ -113,17 +113,17 @@ const STATE_META = {
     active: true,
   },
   STANDBY: {
-    label: "گوش می‌دهد",
+    label: "گوش می‌دهم",
     badgeClass: "border-success/35 bg-success-soft text-success",
     active: true,
   },
   CAPTURING: {
-    label: "در حال شنیدن…",
+    label: "دارم می‌شنوم…",
     badgeClass: "border-accent3/40 bg-accent3-transparent text-accent3",
     active: true,
   },
   FINALIZING: {
-    label: "در حال آماده‌کردن متن…",
+    label: "در حال نوشتن متن…",
     badgeClass: "border-accent3/40 bg-accent3-transparent text-accent3",
     active: true,
   },
@@ -133,17 +133,17 @@ const STATE_META = {
     active: true,
   },
   SIMULATED_DISPATCH: {
-    label: "ثبت شد (شبیه‌سازی)",
+    label: "انجام شد",
     badgeClass: "border-success/35 bg-success-soft text-success",
     active: true,
   },
   PAUSED: {
-    label: "موقتاً متوقف",
+    label: "موقتاً خاموش",
     badgeClass: "border-warning/35 bg-warning-soft text-warning",
     active: false,
   },
   ERROR: {
-    label: "نیازمند بررسی",
+    label: "مشکل دارد",
     badgeClass: "border-destructive/35 bg-destructive-soft text-destructive",
     active: false,
   },
@@ -503,38 +503,38 @@ export function VoiceCommandsAndroidSection() {
       aria-labelledby="voice-settings-heading"
       className="min-w-0 space-y-fluid-md text-start"
     >
-      <div className="flex min-w-0 flex-wrap items-start justify-between gap-fluid-sm">
+      <div className="flex min-w-0 flex-col gap-3 @sm/settings-card:flex-row @sm/settings-card:items-start @sm/settings-card:justify-between">
         <div className="min-w-0 space-y-2">
           <PlatformHeading as="h2" id="voice-settings-heading" icon={Mic}>
-            فرمان‌های صوتی آفلاین
+            فرمان‌های صوتی
           </PlatformHeading>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             <span
               className={cn(
-                "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-micro font-medium",
+                "inline-flex min-w-0 max-w-full items-start gap-1.5 whitespace-normal break-words rounded-md border px-2 py-1 text-start text-micro font-medium leading-4",
                 currentState.badgeClass,
               )}
             >
               {currentState.active && (
                 <span
                   aria-hidden="true"
-                  className="size-1.5 animate-pulse rounded-full bg-current"
+                  className="mt-1.5 size-1.5 shrink-0 animate-pulse rounded-full bg-current"
                 />
               )}
               {currentState.label}
             </span>
             <span
               className={cn(
-                "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-micro font-medium",
+                "inline-flex min-w-0 max-w-full items-start gap-1.5 whitespace-normal break-words rounded-md border px-2 py-1 text-start text-micro font-medium leading-4",
                 voiceLivePrefs.liveDispatchOptIn
                   ? "border-warning/35 bg-warning-soft text-warning"
                   : "border-info/35 bg-info-soft text-info",
               )}
             >
-              <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
+              <ShieldCheck className="mt-px size-3.5 shrink-0" aria-hidden="true" />
               {voiceLivePrefs.liveDispatchOptIn
-                ? "اجرای واقعی روشن است"
-                : "فقط شبیه‌سازی (بدون ارسال به دستگاه‌ها)"}
+                ? "فرمان‌ها اجرا می‌شوند"
+                : "فقط شبیه‌سازی، بدون اجرا"}
             </span>
           </div>
         </div>
@@ -553,13 +553,13 @@ export function VoiceCommandsAndroidSection() {
           ) : (
             <Play className="size-4 shrink-0" aria-hidden="true" />
           )}
-          {running ? "توقف شنود همیشگی" : "شروع شنود همیشگی"}
+          {running ? "توقف گوش‌دادن" : "شروع گوش‌دادن"}
         </Button>
       </div>
 
       <SettingsSwitchRow
-        label="ادامهٔ شنود پس از بستن برنامه"
-        description="اگر روشن باشد، با بستن برنامه از برنامه‌های اخیر سرویس شنود قطع نمی‌شود و در پس‌زمینه ادامه می‌دهد."
+        label="بعد از بستن هم گوش بده"
+        description="اگر روشن باشد، با بستن برنامه شنود قطع نمی‌شود."
         pressed={continueWhenAppClosed}
         onPressedChange={(next) => setVoicePreference("alwaysOnContinueWhenAppClosed", next)}
         icon={ShieldCheck}
@@ -571,7 +571,7 @@ export function VoiceCommandsAndroidSection() {
             <p className="flex items-start gap-2 text-text-secondary">
               <Activity className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               <span className="min-w-0 wrap-anywhere">
-                <span className="font-medium text-text-muted">در حال شنیدن:</span>{" "}
+                <span className="font-medium text-text-muted">دارم می‌شنوم:</span>{" "}
                 {status.lastPartialTranscript}
               </span>
             </p>
@@ -580,7 +580,7 @@ export function VoiceCommandsAndroidSection() {
             <p className="flex items-start gap-2 text-text-primary">
               <CheckCircle className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
               <span className="min-w-0 wrap-anywhere">
-                <span className="font-medium text-text-muted">فرمان شنیده‌شده:</span>{" "}
+                <span className="font-medium text-text-muted">فهمیدم:</span>{" "}
                 {status.lastFinalTranscript}
               </span>
             </p>
@@ -588,18 +588,17 @@ export function VoiceCommandsAndroidSection() {
         </div>
       )}
 
-      {status && (enginesLoaded || enginesLoading || vadChunksSkipped > 0) && (
-        <div className="space-y-1 rounded-xl border border-border-color bg-bg-main p-3 text-sm text-text-secondary">
-          {enginesLoading && <p>مدل در حال بارگذاری در پس‌زمینه است…</p>}
-          {enginesLoaded && <p>مدل در حافظه آماده است؛ ضبط با یک فشار آغاز می‌شود.</p>}
-          {vadChunksSkipped > 0 && (
-            <p>
-              تکه‌های سکوت ردشده توسط VAD:{" "}
-              <span dir="ltr">{vadChunksSkipped.toLocaleString("en-US")}</span> (صرفه‌جویی باتری در
-              سکوت)
-            </p>
+      {status && (enginesLoading || enginesLoaded || vadChunksSkipped > 0) && (
+        <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-border-color bg-bg-main px-3 py-2 text-xs leading-5 text-text-secondary">
+          {(enginesLoading || enginesLoaded) && (
+            <span>{enginesLoading ? "دارم آماده می‌شوم…" : "آماده‌ام."}</span>
           )}
-        </div>
+          {vadChunksSkipped > 0 && (
+            <span className="min-w-0 wrap-anywhere">
+              سکوت‌ها را نادیده گرفتم: {formatPersianNumber(vadChunksSkipped)} بار
+            </span>
+          )}
+        </p>
       )}
 
       {(errorText || notice || showLastError || showPttError) && (
@@ -629,12 +628,12 @@ export function VoiceCommandsAndroidSection() {
         className="min-w-0 space-y-3 border-t border-border-color pt-fluid-md"
       >
         <PlatformHeading as="h3" id="wake-word-heading" icon={Waves}>
-          عبارت بیدارباش
+          کلمهٔ بیدارباش
         </PlatformHeading>
 
         <SettingsSwitchRow
-          label="گوش‌دادن به عبارت بیدارباش"
-          description="اگر این گزینه روشن باشد، برنامه با شنیدن این عبارت منتظر فرمان تو می‌ماند."
+          label="به کلمهٔ بیدارباش گوش بده"
+          description="وقتی این کلمه را بگویی، منتظر فرمانت می‌مانم."
           pressed={wakeEnabled}
           onPressedChange={setWakeEnabled}
           icon={Waves}
@@ -642,7 +641,7 @@ export function VoiceCommandsAndroidSection() {
 
         <div className="space-y-1.5">
           <Label htmlFor="wake-phrase-input" className="text-xs text-text-secondary">
-            عبارت بیدارباش
+            کلمه‌ای که صدا می‌زنی
           </Label>
           <Input
             id="wake-phrase-input"
@@ -680,25 +679,25 @@ export function VoiceCommandsAndroidSection() {
             value={sensitivity}
             onValueChange={setSensitivity}
             disabled={!wakeEnabled}
-            label="حساسیت بیدارشدن"
+            label="حساسیت"
             format={formatPercent}
             formatValueText={(value) => `${Math.round(value * 100)} درصد`}
-            aria-label="حساسیت عبارت بیدارباش"
+            aria-label="حساسیت کلمهٔ بیدارباش"
           />
           <div className="flex justify-between gap-2 text-micro text-text-muted">
-            <span>سخت‌گیر (کمتر اشتباه می‌کند)</span>
-            <span>حساس (راحت‌تر بیدار می‌شود)</span>
+            <span>کمتر اشتباه</span>
+            <span>راحت‌تر بیدار می‌شود</span>
           </div>
         </div>
 
         {shortPhraseWarning && (
           <UpdateNotice tone="warning">
-            این عبارت کوتاه است و ممکن است با حرف‌های معمولی هم فعال شود.
+            این کلمه کوتاه است؛ ممکن است با حرف‌های معمولی هم روشن شود.
           </UpdateNotice>
         )}
         {status?.wakeWord.higherStandbyPowerExpected && (
           <UpdateNotice tone="warning">
-            با عبارت دلخواه یا خاموش‌بودن بیدارباش، گوش‌دادن باتری بیشتری مصرف می‌کند.
+            این حالت باتری بیشتری مصرف می‌کند.
           </UpdateNotice>
         )}
 
@@ -710,7 +709,7 @@ export function VoiceCommandsAndroidSection() {
           onClick={() => void handleSaveWakeWord()}
           className="h-auto min-h-11 w-full @sm/settings-card:w-auto"
         >
-          ذخیرهٔ تنظیمات بیدارباش
+          ذخیره
         </Button>
       </section>
 
@@ -723,8 +722,7 @@ export function VoiceCommandsAndroidSection() {
             فرمان‌های من
           </PlatformHeading>
           <p className="text-xs leading-5 text-text-secondary">
-            جمله‌ای که می‌گویی و کاری که باید انجام شود را اینجا تعریف کن. این فرمان‌ها وقتی شنیده
-            می‌شوند که شنود روشن باشد.
+            جمله‌ای که می‌گویی را به یک کار وصل کن.
           </p>
         </div>
 
@@ -738,10 +736,10 @@ export function VoiceCommandsAndroidSection() {
         <div className="flex min-w-0 flex-wrap items-start justify-between gap-fluid-sm">
           <div className="min-w-0 space-y-1">
             <PlatformHeading as="h3" id="ptt-heading" icon={Mic}>
-              ضبط دستی فرمان
+              بدون کلمهٔ بیدارباش
             </PlatformHeading>
             <p className="text-xs leading-5 text-text-secondary">
-              بدون گفتن عبارت بیدارباش، فرمانت را مستقیم بگو.
+              دکمه را بزن و مستقیم فرمانت را بگو.
             </p>
           </div>
           <div className="flex w-full flex-wrap gap-2 @sm/settings-card:w-auto">
@@ -754,7 +752,7 @@ export function VoiceCommandsAndroidSection() {
               className="h-auto min-h-11 flex-1 @sm/settings-card:flex-none"
             >
               <Mic className="size-4 shrink-0" aria-hidden="true" />
-              شروع ضبط
+              شروع
             </Button>
             <Button
               type="button"
@@ -765,7 +763,7 @@ export function VoiceCommandsAndroidSection() {
               className="h-auto min-h-11 flex-1 @sm/settings-card:flex-none"
             >
               <Square className="size-4 shrink-0" aria-hidden="true" />
-              پایان و ثبت
+              پایان
             </Button>
             <Button
               type="button"
@@ -795,11 +793,11 @@ export function VoiceCommandsAndroidSection() {
         className="min-w-0 space-y-3 border-t border-border-color pt-fluid-md"
       >
         <PlatformHeading as="h3" id="voice-models-heading" icon={Cpu}>
-          مدل صوتی و سرعت
+          صدا و سرعت
         </PlatformHeading>
 
         {lockedBusy && (
-          <UpdateNotice tone="warning">برای تغییر مدل یا سرعت، اول شنود را متوقف کن.</UpdateNotice>
+          <UpdateNotice tone="warning">برای تغییر، اول شنود را خاموش کن.</UpdateNotice>
         )}
 
         {selectedModel ? (
@@ -809,7 +807,7 @@ export function VoiceCommandsAndroidSection() {
                 htmlFor="voice-model-select"
                 className="text-xs font-semibold text-text-primary"
               >
-                مدل تشخیص گفتار
+                فایل صدا
               </Label>
               <Select
                 id="voice-model-select"
@@ -817,7 +815,7 @@ export function VoiceCommandsAndroidSection() {
                 disabled={lockedBusy}
                 onChange={(event) => setSelectedModelId(event.target.value)}
                 className="min-h-11 rounded-xl"
-                aria-label="انتخاب مدل تشخیص گفتار"
+                aria-label="انتخاب فایل صدا"
               >
                 {modelList.map((model) => (
                   <option key={model.id} value={model.id}>
@@ -841,14 +839,14 @@ export function VoiceCommandsAndroidSection() {
                     <span className="min-w-0 wrap-anywhere">
                       {selectedModel.active
                         ? "آماده و فعال است."
-                        : "روی گوشی هست. برای استفاده فعالش کن."}
+                        : "روی گوشی هست. فعالش کن."}
                     </span>
                   </>
                 ) : (
                   <>
                     <Info className="mt-0.5 size-3.5 shrink-0 text-warning" aria-hidden="true" />
                     <span className="min-w-0 wrap-anywhere">
-                      فایل این مدل را از گوشی انتخاب کن.
+                      فایلش را انتخاب کن.
                     </span>
                   </>
                 )}
@@ -867,7 +865,7 @@ export function VoiceCommandsAndroidSection() {
                     className="min-h-11 flex-1 @sm/settings-card:flex-none"
                   >
                     <Check className="size-3.5 shrink-0" aria-hidden="true" />
-                    فعال کردن
+                    فعال کن
                   </Button>
                 )}
                 <Button
@@ -879,7 +877,7 @@ export function VoiceCommandsAndroidSection() {
                   className="min-h-11 flex-1 @sm/settings-card:flex-none"
                 >
                   <CloudUpload className="size-3.5 shrink-0" aria-hidden="true" />
-                  {selectedModel.installed ? "تغییر فایل" : "انتخاب فایل مدل"}
+                  {selectedModel.installed ? "تغییر فایل" : "انتخاب فایل"}
                 </Button>
                 {selectedModel.installed && (
                   <Button
@@ -901,13 +899,13 @@ export function VoiceCommandsAndroidSection() {
           </div>
         ) : (
           <p className="rounded-xl border border-border-color bg-card-bg-solid p-3 text-xs leading-5 text-text-muted">
-            در حال بررسی مدل صوتی…
+            کمی صبر کن…
           </p>
         )}
 
         <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-border-color bg-card-bg-solid p-3 @sm/settings-card:flex-row @sm/settings-card:items-center @sm/settings-card:justify-between">
           <div className="min-w-0 space-y-1">
-            <p className="text-xs font-semibold text-text-primary">تشخیص سکوت</p>
+            <p className="text-xs font-semibold text-text-primary">تشخیص پایان حرف</p>
             <p className="flex min-w-0 items-start gap-1.5 text-xs leading-5 text-text-secondary">
               {status?.vadModel.installed ? (
                 <>
@@ -921,7 +919,7 @@ export function VoiceCommandsAndroidSection() {
                 <>
                   <Info className="mt-0.5 size-3.5 shrink-0 text-warning" aria-hidden="true" />
                   <span className="min-w-0 wrap-anywhere">
-                    برای تشخیص پایان حرف‌زدن، فایلش را انتخاب کن.
+                    فایلش را انتخاب کن.
                   </span>
                 </>
               )}
@@ -932,7 +930,7 @@ export function VoiceCommandsAndroidSection() {
             size="sm"
             variant={status?.vadModel.installed ? "outline" : "accent"}
             disabled={lockedBusy}
-            onClick={() => void runAction(() => importTinyAsrVadFile(), "تشخیص سکوت آماده شد.")}
+            onClick={() => void runAction(() => importTinyAsrVadFile(), "آماده شد.")}
             className="min-h-11 w-full @sm/settings-card:w-auto @sm/settings-card:shrink-0"
           >
             <CloudUpload className="size-3.5 shrink-0" aria-hidden="true" />
@@ -941,7 +939,7 @@ export function VoiceCommandsAndroidSection() {
         </div>
 
         <div className="min-w-0 space-y-2 border-t border-border-color/60 pt-3">
-          <h4 className="heading-subgroup">سرعت و مصرف باتری</h4>
+          <h4 className="heading-subgroup">سرعت و باتری</h4>
           <ToggleGroup
             variant="outline"
             size="sm"
@@ -960,7 +958,7 @@ export function VoiceCommandsAndroidSection() {
             }}
             disabled={lockedBusy}
             spacing={2}
-            aria-label="انتخاب سرعت و مصرف باتری"
+            aria-label="انتخاب سرعت و باتری"
             className="grid w-full grid-cols-1 @sm/settings-card:grid-cols-2"
             dir="rtl"
           >
@@ -1005,23 +1003,23 @@ export function VoiceCommandsAndroidSection() {
         className="min-w-0 space-y-3 border-t border-border-color pt-fluid-md"
       >
         <PlatformHeading as="h3" id="voice-feedback-heading" icon={Volume2}>
-          بازخورد صوتی و اجرای فرمان
+          صدا و اجرای فرمان
         </PlatformHeading>
 
         <SettingsSwitchRow
-          label="پخش صدا و ویبره"
-          description="بعد از بیدارشدن و بعد از هر فرمان، صدا و ویبرهٔ کوتاه می‌دهد."
+          label="صدا و ویبره"
+          description="بعد از هر فرمان، یک بوق و ویبرهٔ کوتاه."
           pressed={voiceLivePrefs.feedbackEnabled}
           onPressedChange={setVoiceFeedbackEnabled}
           icon={Volume2}
         />
 
         <SettingsSwitchRow
-          label="اجرای واقعی فرمان‌ها روی دستگاه‌ها"
+          label="اجرای واقعی فرمان‌ها"
           description={
             voiceLivePrefs.liveDispatchOptIn
-              ? "فرمان‌های مجاز بعد از بررسی، واقعاً روی دستگاه‌های خانه اجرا می‌شوند."
-              : "فرمان‌ها فقط شبیه‌سازی می‌شوند و روی دستگاه‌ها اجرا نمی‌شوند."
+              ? "فرمان‌های مجاز واقعاً روی دستگاه‌ها اجرا می‌شوند."
+              : "فرمان‌ها فقط تمرین می‌شوند و چیزی اجرا نمی‌شود."
           }
           pressed={voiceLivePrefs.liveDispatchOptIn}
           onPressedChange={handleToggleLiveDispatch}
@@ -1030,16 +1028,15 @@ export function VoiceCommandsAndroidSection() {
 
         {voiceLivePrefs.liveDispatchOptIn && (
           <UpdateNotice tone="warning">
-            فرمان‌های صوتی واقعاً روی دستگاه‌های خانه اجرا می‌شوند. فقط وقتی این گزینه را روشن کن که همهٔ
-            ساکنان خانه بدانند برنامه در حال گوش‌دادن است.
+            فرمان‌ها واقعاً روی دستگاه‌های خانه اجرا می‌شوند. فقط وقتی روشنش کن که همهٔ اهل خانه
+            بدانند.
           </UpdateNotice>
         )}
 
         {pendingLiveConfirm && !voiceLivePrefs.liveDispatchOptIn && (
           <div className="space-y-2">
             <UpdateNotice tone="warning">
-              اجرای واقعی روشن شود؟ فرمان‌های مجاز بعد از بررسی ایمنی، روی دستگاه‌های خانه اجرا
-              می‌شوند.
+              اجرای واقعی روشن شود؟ فرمان‌های مجاز روی دستگاه‌های خانه اجرا می‌شوند.
             </UpdateNotice>
             <div className="flex flex-wrap gap-2">
               <Button
@@ -1052,7 +1049,7 @@ export function VoiceCommandsAndroidSection() {
                   setPendingLiveConfirm(false);
                 }}
               >
-                روشن‌کردن اجرای واقعی
+                روشن کن
               </Button>
               <Button
                 type="button"
@@ -1093,12 +1090,12 @@ export function VoiceCommandsAndroidSection() {
         className="min-w-0 space-y-3 border-t border-border-color pt-fluid-md"
       >
         <PlatformHeading as="h3" id="voice-diagnostics-heading" icon={Info}>
-          اندازه‌گیری و بهبود دقت
+          دقت بیشتر
         </PlatformHeading>
 
         <SettingsSwitchRow
-          label="ثبت نمونه‌های اصلاح دقت"
-          description="فقط متن کوتاه فرمان‌های ردشده را روی همین گوشی نگه می‌دارد تا نام دستگاه‌ها و واژه‌های واقعی بهتر شناخته شوند. حداکثر ۳۰ مورد؛ چیزی ارسال نمی‌شود."
+          label="بهتر شناختن نام دستگاه‌ها"
+          description="متن کوتاه فرمان‌هایی که رد شدند روی گوشی نگه می‌دارد تا دفعهٔ بعد بهتر بشنود. جایی فرستاده نمی‌شود."
           pressed={diagnostics.optIn}
           onPressedChange={setVoiceDiagnosticsOptIn}
           icon={Info}
@@ -1118,12 +1115,12 @@ export function VoiceCommandsAndroidSection() {
                   className="min-h-11"
                   onClick={() => clearVoiceAccuracySamples()}
                 >
-                  پاک‌کردن نمونه‌ها
+                  پاک کن
                 </Button>
               )}
             </div>
             {diagnostics.samples.length === 0 ? (
-              <p className="text-xs leading-5 text-text-muted">هنوز فرمان ردشده‌ای ثبت نشده است.</p>
+              <p className="text-xs leading-5 text-text-muted">هنوز چیزی ثبت نشده.</p>
             ) : (
               <ul className="space-y-1 text-xs leading-5 text-text-secondary">
                 {diagnostics.samples.slice(0, 10).map((sample) => (
@@ -1137,10 +1134,9 @@ export function VoiceCommandsAndroidSection() {
         )}
 
         <div className="min-w-0 space-y-2 rounded-xl border border-border-color bg-card-bg-solid p-3">
-          <p className="text-xs font-semibold text-text-primary">اندازه‌گیری سرعت و باتری</p>
+          <p className="text-xs font-semibold text-text-primary">اندازه‌گیری سرعت</p>
           <p className="text-xs leading-5 text-text-secondary">
-            شروع کن، ۳۰ تا ۶۰ دقیقه گوش‌دادن در حالت standby و ۳۰ فرمان بگو، بعد پایان را بزن. اعداد
-            فقط روی همین گوشی ذخیره می‌شوند.
+            شروع کن، کمی گوش بده و چند فرمان بگو، بعد پایان را بزن. اعداد روی همین گوشی می‌مانند.
           </p>
           <div className="flex flex-wrap gap-2">
             {!baselineActive ? (
@@ -1163,7 +1159,7 @@ export function VoiceCommandsAndroidSection() {
                 onClick={() => stopVoiceBaseline()}
               >
                 <Square className="size-3.5 shrink-0" aria-hidden="true" />
-                پایان اندازه‌گیری
+                پایان
               </Button>
             )}
             {diagnostics.baseline && (
@@ -1185,7 +1181,7 @@ export function VoiceCommandsAndroidSection() {
                 className="min-h-11"
                 onClick={() => clearVoiceBaseline()}
               >
-                پاک‌کردن اندازه‌گیری
+                پاک کن
               </Button>
             )}
           </div>
@@ -1195,29 +1191,19 @@ export function VoiceCommandsAndroidSection() {
                 مدت: {formatPersianNumber(Math.round(baselineSummary.durationMs / 6000) / 10)} دقیقه
               </div>
               <div>
-                بیدارشدن: {formatPersianNumber(baselineSummary.wakeCount)} نمونه، میانه{" "}
+                بیدارشدن: {formatPersianNumber(baselineSummary.wakeCount)} بار، معمول{" "}
                 {baselineSummary.wakeP50Ms === null
                   ? "—"
-                  : `${formatPersianNumber(baselineSummary.wakeP50Ms)} ms`}
-                ، ۹۵٪{" "}
-                {baselineSummary.wakeP95Ms === null
-                  ? "—"
-                  : `${formatPersianNumber(baselineSummary.wakeP95Ms)} ms`}
+                  : `${formatPersianNumber(baselineSummary.wakeP50Ms)} میلی‌ثانیه`}
               </div>
               <div>
-                فرمان: {formatPersianNumber(baselineSummary.commandCount)} نمونه، میانه{" "}
+                فرمان: {formatPersianNumber(baselineSummary.commandCount)} بار، معمول{" "}
                 {baselineSummary.commandP50Ms === null
                   ? "—"
-                  : `${formatPersianNumber(baselineSummary.commandP50Ms)} ms`}
-                ، ۹۵٪{" "}
-                {baselineSummary.commandP95Ms === null
-                  ? "—"
-                  : `${formatPersianNumber(baselineSummary.commandP95Ms)} ms`}
+                  : `${formatPersianNumber(baselineSummary.commandP50Ms)} میلی‌ثانیه`}
               </div>
-              <div>بخش‌های حذف‌شده: {formatPersianNumber(baselineSummary.framesDropped)}</div>
-              <div>بخش‌های ردشدهٔ VAD: {formatPersianNumber(baselineSummary.vadChunksSkipped)}</div>
               <div>
-                اجراشده: {formatPersianNumber(baselineSummary.executedCount)}، ردشده:{" "}
+                اجرا: {formatPersianNumber(baselineSummary.executedCount)}، رد:{" "}
                 {formatPersianNumber(baselineSummary.rejectedCount)}
               </div>
             </dl>
