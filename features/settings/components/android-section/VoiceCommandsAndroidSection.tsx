@@ -639,8 +639,11 @@ export function VoiceCommandsAndroidSection() {
           icon={Waves}
         />
 
-        <div className="space-y-1.5">
-          <Label htmlFor="wake-phrase-input" className="text-xs text-text-secondary">
+        <div className="min-w-0 space-y-1.5">
+          <Label
+            htmlFor="wake-phrase-input"
+            className="block min-w-0 break-words text-xs text-text-secondary"
+          >
             کلمه‌ای که صدا می‌زنی
           </Label>
           <Input
@@ -648,12 +651,12 @@ export function VoiceCommandsAndroidSection() {
             value={wakePhrase}
             onChange={(event) => setWakePhrase(event.target.value)}
             placeholder="مثلاً: هی خانه"
-            className="h-11 sm:text-sm"
+            className="h-11 w-full min-w-0 sm:text-sm"
             disabled={!wakeEnabled}
           />
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="grid min-w-0 grid-cols-1 gap-1.5 @min-[360px]/settings-card:grid-cols-3">
           {QUICK_WAKE_PHRASES.map((phrase) => (
             <Button
               key={phrase}
@@ -663,16 +666,18 @@ export function VoiceCommandsAndroidSection() {
               aria-pressed={wakePhrase === phrase}
               disabled={!wakeEnabled}
               onClick={() => setWakePhrase(phrase)}
-              className="min-h-10"
+              className="min-h-11 w-full min-w-0 whitespace-normal break-words"
             >
               {phrase}
             </Button>
           ))}
         </div>
 
-        <div className="space-y-1.5">
+        <div className="min-w-0 space-y-1.5">
           <DashboardSlider
             defaultVariant="inline"
+            variantOverride="inline"
+            className="min-w-0"
             min={0}
             max={1}
             step={0.05}
@@ -684,9 +689,9 @@ export function VoiceCommandsAndroidSection() {
             formatValueText={(value) => `${Math.round(value * 100)} درصد`}
             aria-label="حساسیت کلمهٔ بیدارباش"
           />
-          <div className="flex justify-between gap-2 text-micro text-text-muted">
-            <span>کمتر اشتباه</span>
-            <span>راحت‌تر بیدار می‌شود</span>
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-micro text-text-muted">
+            <span className="min-w-0">کمتر اشتباه</span>
+            <span className="min-w-0 text-end">راحت‌تر بیدار می‌شود</span>
           </div>
         </div>
 
