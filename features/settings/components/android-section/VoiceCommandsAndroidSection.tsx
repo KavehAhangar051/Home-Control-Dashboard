@@ -166,6 +166,7 @@ const FRIENDLY_ERRORS = {
   model_size_mismatch: "حجم فایل با نسخهٔ اصلی یکی نیست. فایل سالم را دوباره انتخاب کن.",
   model_too_large: "حجم فایل از حد مجاز بیشتر است. فایل کم‌حجم‌تر انتخاب کن.",
   model_import_cancelled: "انتخاب فایل لغو شد.",
+  asr_model_unsupported: "این مدل پشتیبانی نمی‌شود؛ یکی از دو مدل فهرست را انتخاب کن.",
   model_path_invalid: "مسیر فایل درست نیست. دوباره فایل را انتخاب کن.",
   empty: "یک عبارت برای بیدارباش بنویس.",
   too_short: "عبارت بیدارباش خیلی کوتاه است. دست‌کم 2 حرف بنویس.",
@@ -192,11 +193,16 @@ function isFriendlyErrorCode(code: string): code is keyof typeof FRIENDLY_ERRORS
   return Object.keys(FRIENDLY_ERRORS).includes(code);
 }
 
+/**
+ * Registry entries this panel accepts. Both are Persian TZF3 weights
+ * (`en-fa.tzf` and `shenava-rizeh-v1.6.tzf`); the upstream A/B and custom
+ * slots stay native-only so the picker can never be pointed at them.
+ */
+const SELECTABLE_MODEL_IDS = new Set(["persian-lombalo", "shenava-rizeh-v1.6"]);
+
 const MODEL_LABELS: Record<string, string> = {
-  "persian-lombalo": "فارسی — پیشنهادی",
-  "tinyasr-en-fa-upstream": "انگلیسی و فارسی",
-  "shenava-rizeh-v1.6": "فارسی — سبک",
-  "custom-tzf": "مدل دلخواه",
+  "persian-lombalo": "مدل پیشنهادی",
+  "shenava-rizeh-v1.6": "مدل سبک",
 };
 
 function modelLabel(model: RegisteredAsrModelInfo): string {
@@ -347,8 +353,12 @@ export function VoiceCommandsAndroidSection() {
   const showPttError =
     !pttRecording && Boolean(status?.ptt?.lastErrorCode) && !pttErrorStale && !showLastError;
   const currentState = stateMetaFor(status?.state ?? "STOPPED");
-  const modelList: RegisteredAsrModelInfo[] = status?.models ?? [];
+
+  const modelList: RegisteredAsrModelInfo[] = (status?.models ?? []).filter((model) =>
+    SELECTABLE_MODEL_IDS.has(model.id),
+  );
   const activePreset: PresetId = status?.computeProfile?.preset ?? "AUTO";
+
   const selectedModel =
     modelList.find((model) => model.id === selectedModelId) ??
     modelList.find((model) => model.active) ??
@@ -486,7 +496,7 @@ export function VoiceCommandsAndroidSection() {
       }
 
       return imported;
-    }, "مدل صوتی آماده شد.");
+    }, "مدل آماده شد.");
   };
 
   const handleStartPtt = async () => {
@@ -798,7 +808,7 @@ export function VoiceCommandsAndroidSection() {
         className="min-w-0 space-y-3 border-t border-border-color pt-fluid-md"
       >
         <PlatformHeading as="h3" id="voice-models-heading" icon={Cpu}>
-          صدا و سرعت
+          مدل و سرعت
         </PlatformHeading>
 
         {lockedBusy && (
@@ -812,7 +822,7 @@ export function VoiceCommandsAndroidSection() {
                 htmlFor="voice-model-select"
                 className="text-xs font-semibold text-text-primary"
               >
-                فایل صدا
+                انتخاب مدل
               </Label>
               <Select
                 id="voice-model-select"
@@ -820,7 +830,7 @@ export function VoiceCommandsAndroidSection() {
                 disabled={lockedBusy}
                 onChange={(event) => setSelectedModelId(event.target.value)}
                 className="min-h-11 rounded-xl"
-                aria-label="انتخاب فایل صدا"
+                aria-label="انتخاب مدل"
               >
                 {modelList.map((model) => (
                   <option key={model.id} value={model.id}>
@@ -851,13 +861,24 @@ export function VoiceCommandsAndroidSection() {
                   <>
                     <Info className="mt-0.5 size-3.5 shrink-0 text-warning" aria-hidden="true" />
                     <span className="min-w-0 wrap-anywhere">
-                      فایلش را انتخاب کن.
+                      مدلش را وارد کن.
                     </span>
                   </>
                 )}
               </p>
 
-              <div className="flex w-full flex-wrap items-center gap-2 @sm/settings-card:w-auto">
+              <div className="flex w-full min-w-0 flex-col gap-2 @sm/settings-card:w-auto @sm/settings-card:flex-row @sm/settings-card:items-center">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={selectedModel.installed ? "outline" : "accent"}
+                  disabled={lockedBusy}
+                  onClick={() => void handleImportModel(selectedModel.id)}
+                  className="min-h-11 w-full min-w-0 whitespace-normal @sm/settings-card:w-auto @sm/settings-card:flex-none"
+                >
+                  <CloudUpload className="size-3.5 shrink-0" aria-hidden="true" />
+                  وارد کردن مدل هوش مصنوعی
+                </Button>
                 {selectedModel.installed && !selectedModel.active && (
                   <Button
                     type="button"
@@ -867,36 +888,26 @@ export function VoiceCommandsAndroidSection() {
                     onClick={() =>
                       void runAction(() => setActiveTinyAsrModel(selectedModel.id), "مدل فعال شد.")
                     }
-                    className="min-h-11 flex-1 @sm/settings-card:flex-none"
+                    className="min-h-11 w-full min-w-0 whitespace-normal @sm/settings-card:w-auto @sm/settings-card:flex-none"
                   >
                     <Check className="size-3.5 shrink-0" aria-hidden="true" />
                     فعال کن
                   </Button>
                 )}
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={selectedModel.installed ? "outline" : "accent"}
-                  disabled={lockedBusy}
-                  onClick={() => void handleImportModel(selectedModel.id)}
-                  className="min-h-11 flex-1 @sm/settings-card:flex-none"
-                >
-                  <CloudUpload className="size-3.5 shrink-0" aria-hidden="true" />
-                  {selectedModel.installed ? "تغییر فایل" : "انتخاب فایل"}
-                </Button>
                 {selectedModel.installed && (
                   <Button
                     type="button"
-                    size="icon"
+                    size="sm"
                     variant="ghost"
                     disabled={lockedBusy}
                     onClick={() =>
-                      void runAction(() => deleteTinyAsrModel(selectedModel.id), "فایل مدل حذف شد.")
+                      void runAction(() => deleteTinyAsrModel(selectedModel.id), "مدل حذف شد.")
                     }
-                    aria-label={`حذف فایل ${modelLabel(selectedModel)}`}
-                    className="min-h-11 min-w-11 shrink-0 text-destructive hover:bg-destructive-soft hover:text-destructive"
+                    aria-label={`حذف مدل ${modelLabel(selectedModel)}`}
+                    className="min-h-11 w-full min-w-0 shrink-0 justify-center gap-2 whitespace-normal text-xs text-destructive hover:bg-destructive-soft hover:text-destructive @sm/settings-card:w-11 @sm/settings-card:px-0"
                   >
                     <Trash2 className="size-4 shrink-0" aria-hidden="true" />
+                    <span className="min-w-0 @sm/settings-card:sr-only">حذف مدل</span>
                   </Button>
                 )}
               </div>
